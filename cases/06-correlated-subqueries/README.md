@@ -73,7 +73,7 @@ Sigue siendo un `Merge Join`, pero ahora recorre el índice una sola vez y sin t
 
 ### El tropiezo del caso
 
-La primera versión de este caso salió peor que el original. Usaba `count(o.id)` y un índice solo sobre `customer_id`. Medida a escala completa, la rápida tardó 574.65 ms y la lenta 447.01 ms. El planificador eligió un `Merge Join` que recorría el millón de pedidos por el índice y, para leer cada `id`, iba a la tabla pedido por pedido. Sin ningún índice, el mismo `JOIN` hacía un `Hash Join` y tardaba 219 ms: mejor que con el índice a medias. Se rediseñó con el índice `(customer_id, created_at)` y `count(o.customer_id)`, y entonces todo se resuelve con el índice. Esas cifras son de esa primera corrida; las de la medición de abajo son de la versión final.
+La primera versión de este caso salió peor que el original. Usaba `count(o.id)` y un índice solo sobre `customer_id`. Medida a escala completa, la rápida tardó 574.65 ms y la lenta 447.01 ms. El planificador eligió un `Merge Join` que recorría el millón de pedidos por el índice y, para leer el `id` y la fecha, iba a la tabla pedido por pedido. Sin ningún índice, el mismo `JOIN` hacía un `Hash Join` y tardaba 219 ms: mejor que con el índice a medias. Se rediseñó con el índice `(customer_id, created_at)` y `count(o.customer_id)`, y entonces todo se resuelve con el índice. Esas cifras son de esa primera corrida; las de la medición de abajo son de la versión final.
 
 ## Lo que cuesta
 
