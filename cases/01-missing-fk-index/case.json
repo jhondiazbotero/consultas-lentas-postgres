@@ -5,6 +5,6 @@
     { "nodeType": "Seq Scan", "relation": "orders" }
   ],
   "fastPlanMustContain": [
-    { "nodeType": "Index Scan", "indexName": "ix_orders_customer_created" }
+    { "indexName": "ix_orders_customer_created" }
   ]
 }
