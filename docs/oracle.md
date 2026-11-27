@@ -4,7 +4,7 @@ Esta es una guía de equivalencias escrita, no medida: los planes y los costos d
 
 ## 01 · Llave foránea sin índice
 
-Oracle tampoco crea índices para las llaves foráneas. Además, sin índice, borrar o actualizar la llave del padre bloquea la tabla hija completa.
+Oracle tampoco crea índices para las llaves foráneas. Además, sin índice en la llave foránea, borrar o actualizar la llave del padre toma un candado sobre la tabla hija mientras dura la sentencia.
 
 ## 02 · Función sobre la columna
 
@@ -24,7 +24,7 @@ Oracle no trae trigramas nativos. Oracle Text, con un índice `CONTEXT` y el ope
 
 ## 05 · Paginación profunda
 
-`OFFSET n ROWS FETCH NEXT 50 ROWS ONLY` (de 12c en adelante) tiene el mismo costo que `OFFSET` en PostgreSQL. Oracle no compara tuplas con `>`, así que la paginación por llave se escribe con la condición expandida:
+`OFFSET n ROWS FETCH NEXT 50 ROWS ONLY` (de 12c en adelante) también recorre y descarta las filas del desplazamiento, igual que `OFFSET` en PostgreSQL. Oracle no compara tuplas con `>`, así que la paginación por llave se escribe con la condición expandida:
 
 ```sql
 created_at > :c OR (created_at = :c AND id > :id)
