@@ -66,12 +66,12 @@ Un índice GIN pesa bastante y es más lento de actualizar que un B-tree: cada c
 <!-- measured:start -->
 | Medida | Lenta | Rápida |
 |---|---|---|
-| Mediana | 60.51 ms | 2.39 ms |
-| Mínimo – máximo | 59.17 – 73.77 ms | 2.18 – 2.82 ms |
-| Bloques leídos | 2,579 | 493 |
-| Filas devueltas | 224 | 224 |
+| Mediana | 61.81 ms | 1.96 ms |
+| Mínimo – máximo | 58.87 – 63.19 ms | 1.89 – 2.56 ms |
+| Bloques leídos | 2,579 | 509 |
+| Filas devueltas | 235 | 235 |
 
-Arreglo: 389.18 ms, índice `ix_customers_full_name_trgm` de 8.4 MB.
+Arreglo: 380.70 ms, índice `ix_customers_full_name_trgm` de 8.4 MB.
 
 Mismo resultado: sí
 <!-- measured:end -->

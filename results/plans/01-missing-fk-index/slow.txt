@@ -1,12 +1,12 @@
-Limit  (cost=21593.08..21593.09 rows=6 width=31) (actual time=23.925..23.927 rows=4.00 loops=1)
+Limit  (cost=21593.08..21593.09 rows=6 width=31) (actual time=23.919..23.922 rows=10.00 loops=1)
   Buffers: shared hit=9093
-  ->  Sort  (cost=21593.08..21593.09 rows=6 width=31) (actual time=23.923..23.925 rows=4.00 loops=1)
+  ->  Sort  (cost=21593.08..21593.09 rows=6 width=31) (actual time=23.917..23.919 rows=10.00 loops=1)
         Sort Key: created_at DESC, id DESC
-        Sort Method: quicksort  Memory: 25kB
+        Sort Method: quicksort  Memory: 26kB
         Buffers: shared hit=9093
-        ->  Seq Scan on orders  (cost=0.00..21593.00 rows=6 width=31) (actual time=0.419..23.911 rows=4.00 loops=1)
-              Filter: (customer_id = '100001'::bigint)
-              Rows Removed by Filter: 999996
+        ->  Seq Scan on orders  (cost=0.00..21593.00 rows=6 width=31) (actual time=0.948..23.892 rows=19.00 loops=1)
+              Filter: (customer_id = '171696'::bigint)
+              Rows Removed by Filter: 999981
               Buffers: shared hit=9093
-Planning Time: 0.055 ms
-Execution Time: 23.941 ms
+Planning Time: 0.049 ms
+Execution Time: 23.934 ms

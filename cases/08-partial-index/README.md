@@ -63,12 +63,12 @@ Es el arreglo más barato de los que crean un índice, porque solo indexa los pe
 <!-- measured:start -->
 | Medida | Lenta | Rápida |
 |---|---|---|
-| Mediana | 28.41 ms | 0.037 ms |
-| Mínimo – máximo | 28.09 – 29.72 ms | 0.024 – 0.045 ms |
+| Mediana | 29.45 ms | 0.035 ms |
+| Mínimo – máximo | 28.28 – 30.89 ms | 0.022 – 0.046 ms |
 | Bloques leídos | 9,093 | 102 |
 | Filas devueltas | 100 | 100 |
 
-Arreglo: 43.08 ms, índice `ix_orders_pending_created` de 632.0 kB.
+Arreglo: 42.58 ms, índice `ix_orders_pending_created` de 632.0 kB.
 
 Mismo resultado: sí
 <!-- measured:end -->

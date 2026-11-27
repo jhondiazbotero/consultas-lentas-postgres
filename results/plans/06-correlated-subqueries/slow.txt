@@ -1,4 +1,4 @@
-Index Scan using customers_pkey on customers c  (cost=0.42..463053.86 rows=80147 width=46) (actual time=0.020..191.349 rows=79876.00 loops=1)
+Index Scan using customers_pkey on customers c  (cost=0.42..465283.80 rows=80540 width=46) (actual time=0.039..186.344 rows=79876.00 loops=1)
   Filter: (country_code = 'CO'::text)
   Rows Removed by Filter: 120124
   Index Searches: 1
@@ -22,5 +22,5 @@ Index Scan using customers_pkey on customers c  (cost=0.42..463053.86 rows=80147
                         Heap Fetches: 0
                         Index Searches: 79876
                         Buffers: shared hit=239629
-Planning Time: 0.092 ms
-Execution Time: 193.310 ms
+Planning Time: 0.090 ms
+Execution Time: 188.270 ms

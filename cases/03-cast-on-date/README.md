@@ -71,10 +71,10 @@ Nada en disco: usa el índice que ya existía. El costo está en la consulta: es
 <!-- measured:start -->
 | Medida | Lenta | Rápida |
 |---|---|---|
-| Mediana | 61.93 ms | 0.522 ms |
-| Mínimo – máximo | 60.84 – 64.68 ms | 0.447 – 0.801 ms |
-| Bloques leídos | 9,093 | 1,025 |
-| Filas devueltas | 1,083 | 1,083 |
+| Mediana | 61.81 ms | 0.429 ms |
+| Mínimo – máximo | 60.54 – 63.77 ms | 0.369 – 0.580 ms |
+| Bloques leídos | 9,093 | 1,011 |
+| Filas devueltas | 1,069 | 1,069 |
 
 Mismo resultado: sí
 <!-- measured:end -->

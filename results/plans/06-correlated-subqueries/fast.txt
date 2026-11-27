@@ -1,19 +1,19 @@
-GroupAggregate  (cost=2.39..49209.35 rows=80147 width=46) (actual time=0.016..136.904 rows=79876.00 loops=1)
+GroupAggregate  (cost=4.50..49247.99 rows=80540 width=46) (actual time=0.016..140.955 rows=79876.00 loops=1)
   Group Key: c.id
   Buffers: shared hit=7106
-  ->  Merge Left Join  (cost=2.39..45402.37 rows=400735 width=46) (actual time=0.012..111.096 rows=399582.00 loops=1)
+  ->  Merge Left Join  (cost=4.50..45422.34 rows=402700 width=46) (actual time=0.011..114.610 rows=399582.00 loops=1)
         Merge Cond: (c.id = o.customer_id)
         Buffers: shared hit=7106
-        ->  Index Scan using customers_pkey on customers c  (cost=0.42..8286.42 rows=80147 width=30) (actual time=0.006..16.560 rows=79876.00 loops=1)
+        ->  Index Scan using customers_pkey on customers c  (cost=0.42..8286.42 rows=80540 width=30) (actual time=0.005..17.955 rows=79876.00 loops=1)
               Filter: (country_code = 'CO'::text)
               Rows Removed by Filter: 120124
               Index Searches: 1
               Buffers: shared hit=3271
-        ->  Index Only Scan using ix_orders_customer_created_at on orders o  (cost=0.42..30408.42 rows=1000000 width=16) (actual time=0.005..48.856 rows=999990.00 loops=1)
+        ->  Index Only Scan using ix_orders_customer_created_at on orders o  (cost=0.42..30408.42 rows=1000000 width=16) (actual time=0.005..52.247 rows=999990.00 loops=1)
               Heap Fetches: 0
               Index Searches: 1
               Buffers: shared hit=3835
 Planning:
   Buffers: shared hit=16
-Planning Time: 0.137 ms
-Execution Time: 138.658 ms
+Planning Time: 0.159 ms
+Execution Time: 143.045 ms

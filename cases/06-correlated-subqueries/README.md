@@ -90,8 +90,8 @@ Nada nuevo en disco, porque usa el índice que ya existía, pero ese índice tie
 <!-- measured:start -->
 | Medida | Lenta | Rápida |
 |---|---|---|
-| Mediana | 157.48 ms | 89.53 ms |
-| Mínimo – máximo | 153.11 – 165.75 ms | 86.69 – 90.44 ms |
+| Mediana | 155.99 ms | 88.89 ms |
+| Mínimo – máximo | 149.97 – 172.11 ms | 87.33 – 90.86 ms |
 | Bloques leídos | 483,707 | 7,106 |
 | Filas devueltas | 79,876 | 79,876 |
 

@@ -64,9 +64,9 @@ Nada en disco ni en escrituras. El costo está en la pantalla: ya no puede salta
 <!-- measured:start -->
 | Medida | Lenta | Rápida |
 |---|---|---|
-| Mediana | 393.34 ms | 0.030 ms |
-| Mínimo – máximo | 378.96 – 448.58 ms | 0.018 – 0.037 ms |
-| Bloques leídos | 903,411 | 53 |
+| Mediana | 349.37 ms | 0.024 ms |
+| Mínimo – máximo | 327.73 – 462.06 ms | 0.020 – 0.028 ms |
+| Bloques leídos | 903,412 | 53 |
 | Filas devueltas | 50 | 50 |
 
 Mismo resultado: sí

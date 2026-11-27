@@ -70,12 +70,12 @@ Aquí el costo es alto para lo que se gana. El índice que cubre repite `quantit
 <!-- measured:start -->
 | Medida | Lenta | Rápida |
 |---|---|---|
-| Mediana | 0.081 ms | 0.015 ms |
-| Mínimo – máximo | 0.069 – 0.160 ms | 0.012 – 0.033 ms |
+| Mediana | 0.073 ms | 0.013 ms |
+| Mínimo – máximo | 0.056 – 0.115 ms | 0.011 – 0.020 ms |
 | Bloques leídos | 142 | 5 |
 | Filas devueltas | 139 | 139 |
 
-Arreglo: 1,462.49 ms, índice `ix_order_items_product_covering` de 141.8 MB.
+Arreglo: 1,229.76 ms, índice `ix_order_items_product_covering` de 141.8 MB.
 
 Mismo resultado: sí
 <!-- measured:end -->

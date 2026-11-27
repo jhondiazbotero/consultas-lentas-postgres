@@ -62,12 +62,12 @@ El índice guarda un valor calculado por cada cliente, ocupa espacio como cualqu
 <!-- measured:start -->
 | Medida | Lenta | Rápida |
 |---|---|---|
-| Mediana | 34.19 ms | 0.012 ms |
-| Mínimo – máximo | 32.74 – 36.54 ms | 0.007 – 0.015 ms |
+| Mediana | 33.04 ms | 0.013 ms |
+| Mínimo – máximo | 32.25 – 34.69 ms | 0.009 – 0.016 ms |
 | Bloques leídos | 2,579 | 4 |
 | Filas devueltas | 1 | 1 |
 
-Arreglo: 255.20 ms, índice `ix_customers_email_lower` de 10.1 MB.
+Arreglo: 251.94 ms, índice `ix_customers_email_lower` de 10.1 MB.
 
 Mismo resultado: sí
 <!-- measured:end -->

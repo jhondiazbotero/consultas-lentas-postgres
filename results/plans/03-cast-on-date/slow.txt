@@ -1,10 +1,10 @@
-Sort  (cost=24400.19..24412.69 rows=5000 width=22) (actual time=60.878..60.904 rows=1083.00 loops=1)
+Sort  (cost=24400.19..24412.69 rows=5000 width=22) (actual time=63.371..63.398 rows=1069.00 loops=1)
   Sort Key: id
-  Sort Method: quicksort  Memory: 91kB
+  Sort Method: quicksort  Memory: 90kB
   Buffers: shared hit=9093
-  ->  Seq Scan on orders  (cost=0.00..24093.00 rows=5000 width=22) (actual time=0.064..60.752 rows=1083.00 loops=1)
-        Filter: ((created_at)::date = '2025-03-14'::date)
-        Rows Removed by Filter: 998917
+  ->  Seq Scan on orders  (cost=0.00..24093.00 rows=5000 width=22) (actual time=0.070..63.231 rows=1069.00 loops=1)
+        Filter: ((created_at)::date = '2024-01-01'::date)
+        Rows Removed by Filter: 998931
         Buffers: shared hit=9093
-Planning Time: 0.055 ms
-Execution Time: 60.941 ms
+Planning Time: 0.051 ms
+Execution Time: 63.436 ms

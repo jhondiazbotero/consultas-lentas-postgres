@@ -1,10 +1,10 @@
-Sort  (cost=5628.83..5631.33 rows=1000 width=61) (actual time=33.561..33.563 rows=1.00 loops=1)
+Sort  (cost=5628.83..5631.33 rows=1000 width=61) (actual time=32.852..32.853 rows=1.00 loops=1)
   Sort Key: id
   Sort Method: quicksort  Memory: 25kB
   Buffers: shared hit=2579
-  ->  Seq Scan on customers  (cost=0.00..5579.00 rows=1000 width=61) (actual time=16.407..33.554 rows=1.00 loops=1)
+  ->  Seq Scan on customers  (cost=0.00..5579.00 rows=1000 width=61) (actual time=16.542..32.845 rows=1.00 loops=1)
         Filter: (lower(email) = 'mateo.rodriguez100001@example.com'::text)
         Rows Removed by Filter: 199999
         Buffers: shared hit=2579
-Planning Time: 0.064 ms
-Execution Time: 33.576 ms
+Planning Time: 0.058 ms
+Execution Time: 32.866 ms

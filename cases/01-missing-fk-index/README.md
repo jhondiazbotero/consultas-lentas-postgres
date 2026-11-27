@@ -67,12 +67,12 @@ El tamaño del índice y el tiempo de crearlo están en la medición de abajo. A
 <!-- measured:start -->
 | Medida | Lenta | Rápida |
 |---|---|---|
-| Mediana | 23.45 ms | 0.015 ms |
-| Mínimo – máximo | 22.64 – 25.50 ms | 0.010 – 0.092 ms |
-| Bloques leídos | 9,093 | 7 |
-| Filas devueltas | 4 | 4 |
+| Mediana | 23.26 ms | 0.024 ms |
+| Mínimo – máximo | 22.37 – 24.32 ms | 0.015 – 0.032 ms |
+| Bloques leídos | 9,093 | 22 |
+| Filas devueltas | 10 | 10 |
 
-Arreglo: 339.26 ms, índice `ix_orders_customer_created` de 38.7 MB.
+Arreglo: 351.62 ms, índice `ix_orders_customer_created` de 38.7 MB.
 
 Mismo resultado: sí
 <!-- measured:end -->
