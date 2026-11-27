@@ -7,7 +7,8 @@ public sealed class PostgresFixture : IAsyncLifetime
 {
     public const string Image = "postgres:18.7-bookworm";
 
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder(Image).Build();
+    // Testcontainers turns synchronous_commit off; with it off the VACUUM after seeding leaves pages not all-visible and case 07 loses its index-only scan.
+    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder(Image).WithCommand("-c", "synchronous_commit=on").Build();
 
     public string AdminConnectionString => _container.GetConnectionString();
 

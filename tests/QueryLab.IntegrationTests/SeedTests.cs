@@ -37,6 +37,21 @@ public sealed class SeedTests(PostgresFixture fixture)
     }
 
     [Fact]
+    public async Task Seed_CiScale_EveryPageIsAllVisibleSoIndexOnlyScansWork()
+    {
+        await using var db = await TestDatabase.CreateSeededAsync(fixture);
+
+        // Without a full visibility map an index-only scan still visits the table and the planner skips it (case 07).
+        var notAllVisible = await db.ScalarAsync<int>(
+            """
+            SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+            WHERE n.nspname = 'shop' AND c.relkind = 'r' AND c.relallvisible < c.relpages
+            """);
+
+        Assert.Equal(0, notAllVisible);
+    }
+
+    [Fact]
     public async Task Seed_CiScale_ItemsUseTheProductPriceAndBetweenOneAndFiveLinesPerOrder()
     {
         await using var db = await TestDatabase.CreateSeededAsync(fixture);
