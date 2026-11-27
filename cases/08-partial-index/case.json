@@ -1,0 +1,10 @@
+{
+  "title": "Índice parcial para la cola de pendientes",
+  "ordered": true,
+  "slowPlanMustContain": [
+    { "nodeType": "Seq Scan", "relation": "orders" }
+  ],
+  "fastPlanMustContain": [
+    { "nodeType": "Index Scan", "indexName": "ix_orders_pending_created" }
+  ]
+}
