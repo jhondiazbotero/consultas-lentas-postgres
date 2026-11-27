@@ -1,0 +1,10 @@
+{
+  "title": "Función sobre la columna",
+  "ordered": true,
+  "slowPlanMustContain": [
+    { "nodeType": "Seq Scan", "relation": "customers" }
+  ],
+  "fastPlanMustContain": [
+    { "indexName": "ix_customers_email_lower" }
+  ]
+}
