@@ -57,6 +57,10 @@ jobs:
           --report-xunit-trx
           --report-xunit-trx-filename results.trx
 
+      # The documentation has to match results/latest.json (tables and chart are generated, never typed).
+      - name: Check the documentation
+        run: dotnet run -c Release --no-build --project src/QueryLab.Runner -- docs --check
+
       - name: Upload test results
         if: ${{ always() }}
         uses: actions/upload-artifact@v7
