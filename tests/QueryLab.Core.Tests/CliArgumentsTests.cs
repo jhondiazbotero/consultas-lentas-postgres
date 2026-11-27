@@ -69,6 +69,54 @@ public sealed class CliArgumentsTests
     }
 
     [Fact]
+    public void Parse_DocsWithoutOptions_WritesAndReadsTheDefaultFile()
+    {
+        var arguments = CliArguments.Parse(["docs"]);
+
+        Assert.Equal(CliCommand.Docs, arguments.Command);
+        Assert.Null(arguments.InputPath);
+        Assert.False(arguments.Check);
+    }
+
+    [Theory]
+    [InlineData("--in", "other/latest.json", "--check")]
+    [InlineData("--check", "--in", "other/latest.json")]
+    public void Parse_DocsWithAllOptions_ReadsThemInAnyOrder(params string[] options)
+    {
+        var arguments = CliArguments.Parse(["docs", .. options]);
+
+        Assert.Equal(CliCommand.Docs, arguments.Command);
+        Assert.Equal("other/latest.json", arguments.InputPath);
+        Assert.True(arguments.Check);
+    }
+
+    [Fact]
+    public void Parse_DocsCheckAlone_DoesNotTakeTheNextWordAsItsValue()
+    {
+        var arguments = CliArguments.Parse(["docs", "--check"]);
+
+        Assert.True(arguments.Check);
+        Assert.Null(arguments.InputPath);
+    }
+
+    [Theory]
+    [InlineData(new[] { "docs", "--in" }, "--in needs a value")]
+    [InlineData(new[] { "docs", "--in", "--check" }, "--in needs a value")]
+    [InlineData(new[] { "docs", "--check", "--check" }, "more than once")]
+    [InlineData(new[] { "docs", "--in", "a", "--in", "b" }, "more than once")]
+    [InlineData(new[] { "docs", "--scale", "ci" }, "Unknown option '--scale'")]
+    [InlineData(new[] { "docs", "results" }, "Unexpected argument 'results'")]
+    [InlineData(new[] { "run", "--check" }, "Unknown option '--check'")]
+    [InlineData(new[] { "seed", "--scale", "ci", "--in", "x" }, "Unknown option '--in'")]
+    public void Parse_BadDocsCommandLine_ThrowsWithTheProblemAndTheUsage(string[] args, string expected)
+    {
+        var exception = Assert.Throws<CliUsageException>(() => CliArguments.Parse(args));
+
+        Assert.Contains(expected, exception.Message);
+        Assert.Contains("querylab docs [--in results/latest.json] [--check]", exception.Message);
+    }
+
+    [Fact]
     public void Parse_WarmupZero_IsAccepted()
     {
         Assert.Equal(0, CliArguments.Parse(["run", "--warmup", "0"]).Warmup);

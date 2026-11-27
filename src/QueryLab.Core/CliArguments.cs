@@ -8,6 +8,7 @@ public enum CliCommand
     Help,
     Seed,
     Run,
+    Docs,
 }
 
 /// <summary>Size of the data set <c>seed</c> generates.</summary>
@@ -20,14 +21,16 @@ public enum SeedScale
 /// <summary>The command line is wrong; the message says what and shows the usage.</summary>
 public sealed class CliUsageException(string message) : Exception(message);
 
-/// <summary>The parsed command line of the runner: <c>seed --scale ci|full</c> or <c>run [--case NN] [--runs N] [--warmup N] [--out DIR]</c>.</summary>
+/// <summary>The parsed command line of the runner: <c>seed --scale ci|full</c> or <c>run [--case NN] [--runs N] [--warmup N] [--out DIR]</c> or <c>docs [--in FILE] [--check]</c>.</summary>
 public sealed record CliArguments(
     CliCommand Command,
     SeedScale Scale = SeedScale.Ci,
     string? CasePrefix = null,
     int Runs = CliArguments.DefaultRuns,
     int Warmup = CliArguments.DefaultWarmup,
-    string OutputDirectory = CliArguments.DefaultOutputDirectory)
+    string OutputDirectory = CliArguments.DefaultOutputDirectory,
+    string? InputPath = null,
+    bool Check = false)
 {
     public const int DefaultRuns = 10;
     public const int DefaultWarmup = 2;
@@ -43,9 +46,14 @@ public sealed record CliArguments(
           querylab run [--case NN] [--runs 10] [--warmup 2] [--out results]
               Runs the cases (or the one whose folder starts with NN) and writes
               <out>/latest.json, <out>/latest.md and <out>/plans/<case>/{slow,fast}.txt.
+          querylab docs [--in results/latest.json] [--check]
+              Writes results/chart.svg and the generated sections of README.md and of each case README
+              (between the <!-- results:start --> and <!-- measured:start --> markers) from the results file.
+              With --check it writes nothing and exits with 1 when any of those files is out of date.
+              It does not need a connection.
 
-        The connection comes from the QUERYLAB_CONNECTION environment variable.
-        Exit codes: 0 all good, 1 a case did not pass, 2 wrong usage or missing connection, 3 the run failed.
+        The connection (seed and run) comes from the QUERYLAB_CONNECTION environment variable.
+        Exit codes: 0 all good, 1 a case did not pass or the documentation is out of date, 2 wrong usage or missing connection, 3 the command failed.
         """;
 
     /// <summary>Row counts <c>shop.seed</c> receives for this scale.</summary>
@@ -70,6 +78,7 @@ public sealed record CliArguments(
         {
             "seed" => ParseSeed(args[1..]),
             "run" => ParseRun(args[1..]),
+            "docs" => ParseDocs(args[1..]),
             var other => throw Fail($"Unknown command '{other}'."),
         };
     }
@@ -103,15 +112,33 @@ public sealed record CliArguments(
             OutputDirectory: options.GetValueOrDefault("--out") ?? DefaultOutputDirectory);
     }
 
-    private static Dictionary<string, string> ReadOptions(string[] args, string[] known)
+    private static CliArguments ParseDocs(string[] args)
+    {
+        var options = ReadOptions(args, ["--in"], flags: ["--check"]);
+        return new CliArguments(CliCommand.Docs, InputPath: options.GetValueOrDefault("--in"), Check: options.ContainsKey("--check"));
+    }
+
+    /// <summary>Reads <c>--name value</c> pairs; the names in <paramref name="flags"/> take no value and are stored with an empty one.</summary>
+    private static Dictionary<string, string> ReadOptions(string[] args, string[] known, string[]? flags = null)
     {
         var options = new Dictionary<string, string>(StringComparer.Ordinal);
         for (var i = 0; i < args.Length; i++)
         {
             var name = args[i];
-            if (!known.Contains(name))
+            var isFlag = flags is not null && flags.Contains(name);
+            if (!isFlag && !known.Contains(name))
             {
                 throw Fail(name.StartsWith('-') ? $"Unknown option '{name}'." : $"Unexpected argument '{name}'.");
+            }
+
+            if (isFlag)
+            {
+                if (!options.TryAdd(name, string.Empty))
+                {
+                    throw Fail($"The option {name} appears more than once.");
+                }
+
+                continue;
             }
 
             if (i + 1 >= args.Length || args[i + 1].StartsWith("--", StringComparison.Ordinal))
