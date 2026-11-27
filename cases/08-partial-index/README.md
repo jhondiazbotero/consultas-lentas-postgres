@@ -17,13 +17,13 @@ SELECT id, customer_id, created_at FROM shop.orders WHERE status = 'pending' ORD
 Los pendientes son una parte pequeña de la tabla (alrededor del 2 %). Sin índice, PostgreSQL lee todos los pedidos para encontrarlos y después ordena los que halló. Plan de la consulta lenta, recortado:
 
 ```text
-Limit  (cost=22389.22..22389.47 rows=100 width=24) (actual time=28.586..28.595 rows=100.00 loops=1)
+Limit  (cost=22401.99..22402.24 rows=100 width=24) (actual time=30.468..30.478 rows=100.00 loops=1)
   Buffers: shared hit=9093
-  ->  Sort  (cost=22389.22..22441.30 rows=20833 width=24) (actual time=28.585..28.589 rows=100.00 loops=1)
+  ->  Sort  (cost=22401.99..22454.91 rows=21167 width=24) (actual time=30.467..30.473 rows=100.00 loops=1)
         ...
         Sort Method: top-N heapsort  Memory: 36kB
         ...
-        ->  Seq Scan on orders  (cost=0.00..21593.00 rows=20833 width=24) (actual time=0.006..27.398 rows=20070.00 loops=1)
+        ->  Seq Scan on orders  (cost=0.00..21593.00 rows=21167 width=24) (actual time=0.011..29.128 rows=20070.00 loops=1)
               Filter: (status = 'pending'::text)
               Rows Removed by Filter: 979930
 ```
@@ -41,9 +41,9 @@ CREATE INDEX ix_orders_pending_created ON shop.orders (created_at, id) WHERE sta
 La consulta rápida es idéntica a la lenta. Plan de la consulta rápida, recortado:
 
 ```text
-Limit  (cost=0.29..175.11 rows=100 width=24) (actual time=0.005..0.038 rows=100.00 loops=1)
+Limit  (cost=0.29..195.90 rows=100 width=24) (actual time=0.005..0.038 rows=100.00 loops=1)
   Buffers: shared hit=102
-  ->  Index Scan using ix_orders_pending_created on orders  (cost=0.29..37004.64 rows=21167 width=24) (actual time=0.005..0.034 rows=100.00 loops=1)
+  ->  Index Scan using ix_orders_pending_created on orders  (cost=0.29..36971.62 rows=18900 width=24) (actual time=0.005..0.034 rows=100.00 loops=1)
 ```
 
 El índice entrega las filas ya en orden, y el `LIMIT 100` corta después de leer 100. La consulta tiene que repetir la condición `status = 'pending'` para que el planificador pueda usar el índice.

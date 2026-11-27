@@ -23,9 +23,9 @@ SELECT id, customer_id, created_at, total FROM shop.orders ORDER BY created_at, 
 `OFFSET` no salta filas: las lee y las descarta. Entre más profunda la página, más trabajo, aunque el índice exista. Esta consulta no tiene expectativa de plan: el planificador usa el índice y el plan parece sano. La delatan los bloques que lee. Plan de la consulta lenta, recortado:
 
 ```text
-Limit  (cost=60086.90..60090.24 rows=50 width=30) (actual time=464.474..464.502 rows=50.00 loops=1)
-  Buffers: shared hit=903411
-  ->  Index Scan using ix_orders_created_id on orders  (cost=0.42..66763.18 rows=1000000 width=30) (actual time=0.011..445.567 rows=900050.00 loops=1)
+Limit  (cost=60087.97..60091.31 rows=50 width=30) (actual time=374.722..374.741 rows=50.00 loops=1)
+  Buffers: shared hit=903412
+  ->  Index Scan using ix_orders_created_id on orders  (cost=0.42..66764.37 rows=1000000 width=30) (actual time=0.009..356.820 rows=900050.00 loops=1)
 ```
 
 Recorre el índice y la tabla 900050 filas para devolver 50, y el conteo de bloques lo muestra en la línea de `Buffers`.
@@ -41,10 +41,10 @@ SELECT id, customer_id, created_at, total FROM shop.orders WHERE (created_at, id
 La condición `(created_at, id) > (…)` entra al índice directamente en la posición de la página anterior. Plan de la consulta rápida, recortado:
 
 ```text
-Limit  (cost=0.42..20.68 rows=50 width=30) (actual time=0.008..0.026 rows=50.00 loops=1)
+Limit  (cost=0.42..19.78 rows=50 width=30) (actual time=0.005..0.020 rows=50.00 loops=1)
   Buffers: shared hit=53
-  ->  Index Scan using ix_orders_created_id on orders  (cost=0.42..39588.94 rows=97722 width=30) (actual time=0.007..0.024 rows=50.00 loops=1)
-        Index Cond: (ROW(created_at, id) > ROW('2026-04-01 06:03:32+00'::timestamp with time zone, '427098'::bigint))
+  ->  Index Scan using ix_orders_created_id on orders  (cost=0.42..39753.60 rows=102700 width=30) (actual time=0.005..0.018 rows=50.00 loops=1)
+        Index Cond: (ROW(created_at, id) > ROW('2026-04-01 05:42:42+00'::timestamp with time zone, '842335'::bigint))
 ```
 
 Lee las 50 filas que pide la pantalla y unas pocas páginas del índice para llegar a ellas.

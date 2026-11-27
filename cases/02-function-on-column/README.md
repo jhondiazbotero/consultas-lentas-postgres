@@ -17,10 +17,10 @@ SELECT id, email, full_name FROM shop.customers WHERE lower(email) = lower(@emai
 La tabla ya tiene un índice sobre `email` (por la restricción `UNIQUE`), pero guarda el correo tal como se escribió, no en minúsculas. Como la columna pasa por `lower()`, ese índice no sirve y PostgreSQL lee todos los clientes. Plan de la consulta lenta, recortado:
 
 ```text
-Sort  (cost=5628.83..5631.33 rows=1000 width=61) (actual time=33.561..33.563 rows=1.00 loops=1)
+Sort  (cost=5628.83..5631.33 rows=1000 width=61) (actual time=32.852..32.853 rows=1.00 loops=1)
   ...
   Buffers: shared hit=2579
-  ->  Seq Scan on customers  (cost=0.00..5579.00 rows=1000 width=61) (actual time=16.407..33.554 rows=1.00 loops=1)
+  ->  Seq Scan on customers  (cost=0.00..5579.00 rows=1000 width=61) (actual time=16.542..32.845 rows=1.00 loops=1)
         Filter: (lower(email) = 'mateo.rodriguez100001@example.com'::text)
         Rows Removed by Filter: 199999
 ```
@@ -38,10 +38,10 @@ CREATE INDEX ix_customers_email_lower ON shop.customers (lower(email));
 La consulta no cambia. Plan de la consulta rápida, recortado:
 
 ```text
-Sort  (cost=8.45..8.45 rows=1 width=61) (actual time=0.006..0.006 rows=1.00 loops=1)
+Sort  (cost=8.45..8.45 rows=1 width=61) (actual time=0.009..0.009 rows=1.00 loops=1)
   ...
   Buffers: shared hit=4
-  ->  Index Scan using ix_customers_email_lower on customers  (cost=0.42..8.44 rows=1 width=61) (actual time=0.005..0.005 rows=1.00 loops=1)
+  ->  Index Scan using ix_customers_email_lower on customers  (cost=0.42..8.44 rows=1 width=61) (actual time=0.007..0.007 rows=1.00 loops=1)
         Index Cond: (lower(email) = 'mateo.rodriguez100001@example.com'::text)
 ```
 
