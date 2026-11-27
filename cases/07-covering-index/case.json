@@ -1,0 +1,10 @@
+{
+  "title": "Índice que trae todo lo que pide la consulta",
+  "ordered": true,
+  "slowPlanMustContain": [
+    { "indexName": "ix_order_items_product" }
+  ],
+  "fastPlanMustContain": [
+    { "nodeType": "Index Only Scan", "indexName": "ix_order_items_product_covering" }
+  ]
+}
