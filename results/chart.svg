@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="486" viewBox="0 0 900 486" role="img" aria-labelledby="chart-title chart-desc" font-family="system-ui, sans-serif">
+  <title id="chart-title">Mediana de tiempo por consulta (escala logarítmica)</title>
+  <desc id="chart-desc">Barras horizontales con la mediana de tiempo, en milisegundos y en escala logarítmica, de la consulta lenta (gris) y de la rápida (verde) en 8 casos. Medido el 2026-11-27 con PostgreSQL 18.7 (Debian 18.7-1.pgdg12+5).</desc>
+  <rect width="900" height="486" fill="#ffffff"/>
+  <text x="24" y="30" font-size="18" font-weight="600" fill="#202124">Mediana de tiempo por consulta (escala logarítmica)</text>
+  <rect x="24" y="44" width="12" height="12" rx="2" fill="#9aa0a6"/>
+  <text x="42" y="54" font-size="12" fill="#3c4043">Lenta</text>
+  <rect x="100" y="44" width="12" height="12" rx="2" fill="#1e8e3e"/>
+  <text x="118" y="54" font-size="12" fill="#3c4043">Rápida</text>
+  <line x1="340" y1="78" x2="340" y2="452" stroke="#dadce0" stroke-width="1"/>
+  <text x="340" y="470" font-size="11" text-anchor="middle" fill="#5f6368">0.01 ms</text>
+  <line x1="430" y1="78" x2="430" y2="452" stroke="#dadce0" stroke-width="1"/>
+  <text x="430" y="470" font-size="11" text-anchor="middle" fill="#5f6368">0.1 ms</text>
+  <line x1="520" y1="78" x2="520" y2="452" stroke="#dadce0" stroke-width="1"/>
+  <text x="520" y="470" font-size="11" text-anchor="middle" fill="#5f6368">1 ms</text>
+  <line x1="610" y1="78" x2="610" y2="452" stroke="#dadce0" stroke-width="1"/>
+  <text x="610" y="470" font-size="11" text-anchor="middle" fill="#5f6368">10 ms</text>
+  <line x1="700" y1="78" x2="700" y2="452" stroke="#dadce0" stroke-width="1"/>
+  <text x="700" y="470" font-size="11" text-anchor="middle" fill="#5f6368">100 ms</text>
+  <line x1="790" y1="78" x2="790" y2="452" stroke="#dadce0" stroke-width="1"/>
+  <text x="790" y="470" font-size="11" text-anchor="middle" fill="#5f6368">1000 ms</text>
+  <text x="328" y="110.5" font-size="12" text-anchor="end" fill="#202124">01 · Llave foránea sin índice</text>
+  <rect x="340" y="90" width="303.3" height="15" fill="#9aa0a6"/>
+  <text x="649.3" y="102" font-size="11" fill="#3c4043">23.45 ms</text>
+  <rect x="340" y="108" width="14.5" height="15" fill="#1e8e3e"/>
+  <text x="360.5" y="120" font-size="11" fill="#3c4043">0.015 ms</text>
+  <text x="328" y="156.5" font-size="12" text-anchor="end" fill="#202124">02 · Función sobre la columna</text>
+  <rect x="340" y="136" width="318.1" height="15" fill="#9aa0a6"/>
+  <text x="664.1" y="148" font-size="11" fill="#3c4043">34.19 ms</text>
+  <rect x="340" y="154" width="7.1" height="15" fill="#1e8e3e"/>
+  <text x="353.1" y="166" font-size="11" fill="#3c4043">0.012 ms</text>
+  <text x="328" y="202.5" font-size="12" text-anchor="end" fill="#202124">03 · Fecha convertida en la condición</text>
+  <rect x="340" y="182" width="341.3" height="15" fill="#9aa0a6"/>
+  <text x="687.3" y="194" font-size="11" fill="#3c4043">61.93 ms</text>
+  <rect x="340" y="200" width="154.6" height="15" fill="#1e8e3e"/>
+  <text x="500.6" y="212" font-size="11" fill="#3c4043">0.522 ms</text>
+  <text x="328" y="248.5" font-size="12" text-anchor="end" fill="#202124">04 · Comodín al inicio del texto</text>
+  <rect x="340" y="228" width="340.4" height="15" fill="#9aa0a6"/>
+  <text x="686.4" y="240" font-size="11" fill="#3c4043">60.51 ms</text>
+  <rect x="340" y="246" width="214.1" height="15" fill="#1e8e3e"/>
+  <text x="560.1" y="258" font-size="11" fill="#3c4043">2.39 ms</text>
+  <text x="328" y="294.5" font-size="12" text-anchor="end" fill="#202124">05 · Paginación profunda con OFFSET</text>
+  <rect x="340" y="274" width="413.5" height="15" fill="#9aa0a6"/>
+  <text x="759.5" y="286" font-size="11" fill="#3c4043">393.34 ms</text>
+  <rect x="340" y="292" width="42.9" height="15" fill="#1e8e3e"/>
+  <text x="388.9" y="304" font-size="11" fill="#3c4043">0.030 ms</text>
+  <text x="328" y="340.5" font-size="12" text-anchor="end" fill="#202124">06 · Subconsultas que se repiten por cada fila</text>
+  <rect x="340" y="320" width="377.8" height="15" fill="#9aa0a6"/>
+  <text x="723.8" y="332" font-size="11" fill="#3c4043">157.48 ms</text>
+  <rect x="340" y="338" width="355.7" height="15" fill="#1e8e3e"/>
+  <text x="701.7" y="350" font-size="11" fill="#3c4043">89.53 ms</text>
+  <text x="328" y="386.5" font-size="12" text-anchor="end" fill="#202124">07 · Índice que trae todo lo que pide la consulta</text>
+  <rect x="340" y="366" width="81.5" height="15" fill="#9aa0a6"/>
+  <text x="427.5" y="378" font-size="11" fill="#3c4043">0.081 ms</text>
+  <rect x="340" y="384" width="17.1" height="15" fill="#1e8e3e"/>
+  <text x="363.1" y="396" font-size="11" fill="#3c4043">0.015 ms</text>
+  <text x="328" y="432.5" font-size="12" text-anchor="end" fill="#202124">08 · Índice parcial para la cola de pendientes</text>
+  <rect x="340" y="412" width="310.8" height="15" fill="#9aa0a6"/>
+  <text x="656.8" y="424" font-size="11" fill="#3c4043">28.41 ms</text>
+  <rect x="340" y="430" width="51.1" height="15" fill="#1e8e3e"/>
+  <text x="397.1" y="442" font-size="11" fill="#3c4043">0.037 ms</text>
+</svg>
