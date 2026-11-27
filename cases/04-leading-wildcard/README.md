@@ -2,7 +2,7 @@
 
 ## Qué pide la pantalla
 
-Un buscador de clientes por nombre que encuentra el texto escrito en cualquier parte del nombre.
+Un buscador de clientes por nombre que encuentra el texto escrito en cualquier parte del nombre. Para medir se busca el nombre y el primer apellido del cliente que está en la mitad de la tabla, en minúsculas y entre `%`.
 
 ## La consulta lenta
 
@@ -17,12 +17,12 @@ SELECT id, full_name FROM shop.customers WHERE full_name ILIKE @pattern ORDER BY
 Un índice B-tree ordena los textos de izquierda a derecha, y un patrón que empieza con `%` no tiene un inicio por donde entrar. PostgreSQL compara cada nombre. Plan de la consulta lenta, recortado:
 
 ```text
-Sort  (cost=5079.43..5079.48 rows=20 width=30) (actual time=60.433..60.439 rows=224.00 loops=1)
+Sort  (cost=5079.43..5079.48 rows=20 width=30) (actual time=60.450..60.458 rows=235.00 loops=1)
   ...
   Buffers: shared hit=2579
-  ->  Seq Scan on customers  (cost=0.00..5079.00 rows=20 width=30) (actual time=0.048..60.378 rows=224.00 loops=1)
-        Filter: (full_name ~~* '%sebastián vega%'::text)
-        Rows Removed by Filter: 199776
+  ->  Seq Scan on customers  (cost=0.00..5079.00 rows=20 width=30) (actual time=0.396..60.395 rows=235.00 loops=1)
+        Filter: (full_name ~~* '%mateo rodríguez%'::text)
+        Rows Removed by Filter: 199765
 ```
 
 Lee toda la tabla y descarta casi todo.
@@ -39,14 +39,14 @@ CREATE INDEX ix_customers_full_name_trgm ON shop.customers USING gin (full_name 
 La consulta rápida es idéntica a la lenta. Plan de la consulta rápida, recortado:
 
 ```text
-Sort  (cost=301.82..301.87 rows=20 width=30) (actual time=2.178..2.184 rows=224.00 loops=1)
+Sort  (cost=322.75..322.80 rows=20 width=30) (actual time=2.033..2.039 rows=235.00 loops=1)
   ...
-  Buffers: shared hit=493
-  ->  Bitmap Heap Scan on customers  (cost=226.42..301.39 rows=20 width=30) (actual time=1.576..2.130 rows=224.00 loops=1)
-        Recheck Cond: (full_name ~~* '%sebastián vega%'::text)
-        Rows Removed by Index Recheck: 233
+  Buffers: shared hit=509
+  ->  Bitmap Heap Scan on customers  (cost=247.35..322.31 rows=20 width=30) (actual time=1.668..2.015 rows=235.00 loops=1)
+        Recheck Cond: (full_name ~~* '%mateo rodríguez%'::text)
+        Rows Removed by Index Recheck: 225
         ...
-        ->  Bitmap Index Scan on ix_customers_full_name_trgm  (cost=0.00..226.42 rows=20 width=0) (actual time=1.537..1.537 rows=457.00 loops=1)
+        ->  Bitmap Index Scan on ix_customers_full_name_trgm  (cost=0.00..247.34 rows=20 width=0) (actual time=1.639..1.639 rows=460.00 loops=1)
 ```
 
 El índice devuelve candidatos y la tabla confirma cuáles coinciden (por eso aparece `Rows Removed by Index Recheck`). Aun así, lee una fracción de lo que leía la consulta lenta.
