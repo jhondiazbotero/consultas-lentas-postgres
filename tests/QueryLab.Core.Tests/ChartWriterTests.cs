@@ -144,7 +144,7 @@ public sealed class ChartWriterTests
         var label = Root(TestReports.Report(long_)).Descendants(Svg + "text").Select(text => text.Value).Single(text => text.StartsWith("01 · x", StringComparison.Ordinal));
 
         Assert.EndsWith("…", label);
-        Assert.True(label.Length <= 48, label);
+        Assert.True(label.Length <= 52, label);
     }
 
     [Fact]

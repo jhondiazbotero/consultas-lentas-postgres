@@ -22,7 +22,7 @@ public static class ChartWriter
     private const double RowHeight = 46;
     private const double BarHeight = 15;
     private const double BarGap = 3;
-    private const int MaxLabelLength = 47;
+    private const int MaxLabelLength = 52;
 
     // The axis goes from 10^MinExponent to 10^MaxExponent milliseconds.
     private const int MinExponent = -2;
