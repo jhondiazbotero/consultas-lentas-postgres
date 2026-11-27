@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/QueryLab.Core/QueryLab.Core.csproj" />
+    <Project Path="src/QueryLab.Runner/QueryLab.Runner.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/QueryLab.Core.Tests/QueryLab.Core.Tests.csproj" />
+    <Project Path="tests/QueryLab.IntegrationTests/QueryLab.IntegrationTests.csproj" />
+  </Folder>
+</Solution>
