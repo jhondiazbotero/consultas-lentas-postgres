@@ -80,6 +80,17 @@ public sealed class CaseTests(PostgresFixture fixture)
     }
 
     [Fact]
+    public async Task Case01_BothQueriesReturnExactlyTenRowsSoTheLimitIsExercised()
+    {
+        await using var db = await TestDatabase.CreateSeededAsync(fixture);
+
+        var result = await CaseRunner.RunAsync(LoadCase("01-missing-fk-index"), db.DataSource, Quick, TestContext.Current.CancellationToken);
+
+        Assert.Equal(10, result.Slow.RowCount);
+        Assert.Equal(10, result.Fast.RowCount);
+    }
+
+    [Fact]
     public async Task Case01_ReportsTheNewIndexWithItsSize()
     {
         await using var db = await TestDatabase.CreateSeededAsync(fixture);

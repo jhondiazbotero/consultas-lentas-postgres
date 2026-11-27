@@ -1,1 +1,1 @@
-SELECT id AS customer_id FROM shop.customers ORDER BY id OFFSET (SELECT count(*) / 2 FROM shop.customers) LIMIT 1
+SELECT customer_id FROM shop.orders GROUP BY customer_id ORDER BY count(*) DESC, customer_id LIMIT 1
