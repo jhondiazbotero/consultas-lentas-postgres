@@ -144,6 +144,21 @@ public sealed class SeedTests(PostgresFixture fixture)
     }
 
     [Fact]
+    public async Task Seed_CiScale_OneOrderInAHundredIsLoadedAtMidnightAndTheRestAlmostNever()
+    {
+        await using var db = await TestDatabase.CreateSeededAsync(fixture);
+
+        var dateOnly = await db.ScalarAsync<int>(
+            "SELECT count(*) FROM shop.orders WHERE id % 100 = 0 AND created_at = date_trunc('day', created_at)");
+        // A random timestamp can land on midnight by chance (1 in 86400 per order); the margin covers that.
+        var othersAtMidnight = await db.ScalarAsync<int>(
+            "SELECT count(*) FROM shop.orders WHERE id % 100 <> 0 AND created_at = date_trunc('day', created_at)");
+
+        Assert.Equal(TestDatabase.Orders / 100, dateOnly);
+        Assert.InRange(othersAtMidnight, 0, 5);
+    }
+
+    [Fact]
     public async Task Seed_TwoDatabasesSeededSeparately_HaveTheSameContentHash()
     {
         await using var first = await TestDatabase.CreateSeededAsync(fixture);

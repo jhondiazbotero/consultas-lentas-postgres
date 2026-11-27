@@ -88,7 +88,10 @@ BEGIN
                 WHEN o.r < 0.17 THEN 'paid'
                 WHEN o.r < 0.30 THEN 'shipped'
                 ELSE 'delivered' END,
-           timestamptz '2024-01-01 00:00:00+00' + o.secs * interval '1 second',
+           -- Orders loaded with a date and no time land at 00:00:00, which is what makes the date boundary of case 03 testable.
+           CASE WHEN o.id % 100 = 0
+                THEN date_trunc('day', timestamptz '2024-01-01 00:00:00+00' + o.secs * interval '1 second')
+                ELSE timestamptz '2024-01-01 00:00:00+00' + o.secs * interval '1 second' END,
            t.total
     FROM (SELECT g AS id,
                  1 + floor(random() * p_customers)::bigint AS customer_id,
