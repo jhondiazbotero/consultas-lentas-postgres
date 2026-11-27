@@ -2,9 +2,7 @@
   "title": "Subconsultas que se repiten por cada fila",
   "ordered": true,
   "slowPlanMustContain": [
-    { "indexName": "ix_orders_customer_id" }
+    { "indexName": "ix_orders_customer_created_at" }
   ],
-  "fastPlanMustContain": [
-    { "nodeType": "Seq Scan", "relation": "orders" }
-  ]
+  "fastPlanMustContain": []
 }

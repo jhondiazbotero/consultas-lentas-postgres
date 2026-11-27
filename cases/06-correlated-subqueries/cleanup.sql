@@ -1,1 +1,1 @@
-DROP INDEX IF EXISTS shop.ix_orders_customer_id;
+DROP INDEX IF EXISTS shop.ix_orders_customer_created_at;

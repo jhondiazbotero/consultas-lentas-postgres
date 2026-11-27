@@ -1,1 +1,1 @@
-CREATE INDEX ix_orders_customer_id ON shop.orders (customer_id);
+CREATE INDEX ix_orders_customer_created_at ON shop.orders (customer_id, created_at);
