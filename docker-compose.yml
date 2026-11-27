@@ -1,0 +1,26 @@
+# Local PostgreSQL for the slow-query laboratory. The password comes from the .env file (cp .env.example .env).
+#   docker compose up -d
+name: consultas-lentas
+
+services:
+  postgres:
+    image: postgres:18.7-bookworm
+    environment:
+      POSTGRES_DB: querylab
+      POSTGRES_USER: querylab
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD in .env}
+    ports:
+      # Only on localhost.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - querylab-data:/var/lib/postgresql
+    command: ["postgres", "-c", "shared_buffers=512MB"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U querylab -d querylab"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+volumes:
+  querylab-data:
