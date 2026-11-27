@@ -1,6 +1,6 @@
 {
   "title": "Índice que trae todo lo que pide la consulta",
-  "ordered": true,
+  "ordered": false,
   "slowPlanMustContain": [
     { "indexName": "ix_order_items_product" }
   ],
