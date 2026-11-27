@@ -109,11 +109,14 @@ public static class ReportWriter
 
     private static long Blocks(QueryMeasurement measurement) => measurement.SharedHitBlocks + measurement.SharedReadBlocks;
 
-    private static string FormatMs(double milliseconds) => milliseconds.ToString(milliseconds < 1 ? "F3" : "F2", Invariant) + " ms";
+    /// <summary>Milliseconds with two decimals (three under 1 ms), invariant format.</summary>
+    public static string FormatMs(double milliseconds) => milliseconds.ToString(milliseconds < 1 ? "F3" : "F2", Invariant) + " ms";
 
-    private static string FormatSpeedup(double factor) => factor.ToString("F1", Invariant) + "×";
+    /// <summary>The "times faster" factor with one decimal and the × sign.</summary>
+    public static string FormatSpeedup(double factor) => factor.ToString("F1", Invariant) + "×";
 
-    private static string FormatSize(long bytes) => bytes switch
+    /// <summary>A size in kB, MB or GB with one decimal.</summary>
+    public static string FormatSize(long bytes) => bytes switch
     {
         >= 1L << 30 => (bytes / (double)(1L << 30)).ToString("F1", Invariant) + " GB",
         >= 1L << 20 => (bytes / (double)(1L << 20)).ToString("F1", Invariant) + " MB",
