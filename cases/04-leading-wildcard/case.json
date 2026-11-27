@@ -1,0 +1,10 @@
+{
+  "title": "Comodín al inicio del texto",
+  "ordered": true,
+  "slowPlanMustContain": [
+    { "nodeType": "Seq Scan", "relation": "customers" }
+  ],
+  "fastPlanMustContain": [
+    { "indexName": "ix_customers_full_name_trgm" }
+  ]
+}
