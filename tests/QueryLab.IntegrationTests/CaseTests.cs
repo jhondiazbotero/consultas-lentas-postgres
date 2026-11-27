@@ -45,8 +45,38 @@ public sealed class CaseTests(PostgresFixture fixture)
         Assert.Empty(result.FastMissing);
         Assert.True(result.Slow.RowCount > 0, "The slow query returned no rows: the case would prove nothing.");
         Assert.True(result.Fast.RowCount > 0, "The fast query returned no rows: the case would prove nothing.");
+        AssertSlowReadsMoreBlocks(result);
         Assert.True(result.Passed);
         Assert.Equal(indexesBefore, await db.IndexNamesAsync());
+    }
+
+    [Fact]
+    public async Task AssertSlowReadsMoreBlocks_WhenTheSlowQueryReadsFewerBlocks_Fails()
+    {
+        await using var db = await TestDatabase.CreateSeededAsync(fixture);
+        var result = await CaseRunner.RunAsync(
+            Inline(slowSql: "SELECT 1 AS a", fastSql: "SELECT 1 AS a FROM shop.customers LIMIT 1"), db.DataSource, Quick, TestContext.Current.CancellationToken);
+
+        var failure = Assert.ThrowsAny<Exception>(() => AssertSlowReadsMoreBlocks(result));
+
+        Assert.Contains("blocks", failure.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task AssertSlowReadsMoreBlocks_WhenBothReadTheSameBlocks_Fails()
+    {
+        await using var db = await TestDatabase.CreateSeededAsync(fixture);
+        var result = await CaseRunner.RunAsync(Inline(), db.DataSource, Quick, TestContext.Current.CancellationToken);
+
+        Assert.ThrowsAny<Exception>(() => AssertSlowReadsMoreBlocks(result));
+    }
+
+    /// <summary>The honest proof of a case: the slow query touches more buffers than the fast one, whatever the plan looks like at this scale.</summary>
+    private static void AssertSlowReadsMoreBlocks(CaseResult result)
+    {
+        var slowBlocks = result.Slow.SharedHitBlocks + result.Slow.SharedReadBlocks;
+        var fastBlocks = result.Fast.SharedHitBlocks + result.Fast.SharedReadBlocks;
+        Assert.True(slowBlocks > fastBlocks, $"The slow query read {slowBlocks} blocks and the fast one {fastBlocks}: the slow one must read more blocks.");
     }
 
     [Fact]
