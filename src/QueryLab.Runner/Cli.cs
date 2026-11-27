@@ -4,7 +4,7 @@ using QueryLab.Core;
 
 namespace QueryLab.Runner;
 
-/// <summary>The two commands of the runner, <c>seed</c> and <c>run</c>.</summary>
+/// <summary>The commands of the runner: <c>seed</c> and <c>run</c> (they need the database) and <c>docs</c> (it does not).</summary>
 public static class Cli
 {
     public const string ConnectionVariable = "QUERYLAB_CONNECTION";
@@ -34,6 +34,11 @@ public static class Cli
         {
             await environment.Output.WriteLineAsync(CliArguments.Usage);
             return Ok;
+        }
+
+        if (arguments.Command == CliCommand.Docs)
+        {
+            return await DocsCommand.RunAsync(arguments, environment, cancellationToken);
         }
 
         var connectionString = environment.GetVariable(ConnectionVariable);
@@ -233,7 +238,7 @@ public static class Cli
     private static string Describe(PlanExpectation expectation)
         => $"{expectation.NodeType ?? "a node"}{(expectation.Relation is null ? string.Empty : $" on {expectation.Relation}")}{(expectation.IndexName is null ? string.Empty : $" using {expectation.IndexName}")}";
 
-    private static RepositoryLayout FindLayout(CliEnvironment environment)
+    internal static RepositoryLayout FindLayout(CliEnvironment environment)
     {
         try
         {
