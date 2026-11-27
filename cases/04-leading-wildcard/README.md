@@ -1,10 +1,65 @@
-# Caso 04: comodín al inicio del texto
+# Caso 04: Comodín al inicio del texto
 
-Pantalla: un buscador de clientes por nombre que encuentra el texto escrito en cualquier parte del nombre.
-Problema: `ILIKE '%sebastián vega%'` empieza con comodín, así que un índice B-tree común no sirve y PostgreSQL lee toda la tabla `customers` comparando cada nombre.
-Arreglo: la extensión `pg_trgm` y un índice GIN con `gin_trgm_ops` sobre `full_name`, que guarda trozos de tres letras y permite buscar el texto en cualquier posición.
-La consulta no cambia; el índice cuesta espacio y tiempo de escritura, y ese costo se mide aparte.
-Las cifras medidas se agregan al final del proyecto (documento provisional).
+## Qué pide la pantalla
+
+Un buscador de clientes por nombre que encuentra el texto escrito en cualquier parte del nombre.
+
+## La consulta lenta
+
+La consulta busca con comodín al inicio del patrón:
+
+```sql
+SELECT id, full_name FROM shop.customers WHERE full_name ILIKE @pattern ORDER BY id
+```
+
+## Por qué es lenta
+
+Un índice B-tree ordena los textos de izquierda a derecha, y un patrón que empieza con `%` no tiene un inicio por donde entrar. PostgreSQL compara cada nombre. Plan de la consulta lenta, recortado:
+
+```text
+Sort  (cost=5079.43..5079.48 rows=20 width=30) (actual time=60.433..60.439 rows=224.00 loops=1)
+  ...
+  Buffers: shared hit=2579
+  ->  Seq Scan on customers  (cost=0.00..5079.00 rows=20 width=30) (actual time=0.048..60.378 rows=224.00 loops=1)
+        Filter: (full_name ~~* '%sebastián vega%'::text)
+        Rows Removed by Filter: 199776
+```
+
+Lee toda la tabla y descarta casi todo.
+
+## El arreglo
+
+La extensión `pg_trgm` y un índice GIN sobre el nombre. Guarda trozos de tres letras de cada texto, y con ellos encuentra el patrón en cualquier posición:
+
+```sql
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+CREATE INDEX ix_customers_full_name_trgm ON shop.customers USING gin (full_name gin_trgm_ops);
+```
+
+La consulta rápida es idéntica a la lenta. Plan de la consulta rápida, recortado:
+
+```text
+Sort  (cost=301.82..301.87 rows=20 width=30) (actual time=2.178..2.184 rows=224.00 loops=1)
+  ...
+  Buffers: shared hit=493
+  ->  Bitmap Heap Scan on customers  (cost=226.42..301.39 rows=20 width=30) (actual time=1.576..2.130 rows=224.00 loops=1)
+        Recheck Cond: (full_name ~~* '%sebastián vega%'::text)
+        Rows Removed by Index Recheck: 233
+        ...
+        ->  Bitmap Index Scan on ix_customers_full_name_trgm  (cost=0.00..226.42 rows=20 width=0) (actual time=1.537..1.537 rows=457.00 loops=1)
+```
+
+El índice devuelve candidatos y la tabla confirma cuáles coinciden (por eso aparece `Rows Removed by Index Recheck`). Aun así, lee una fracción de lo que leía la consulta lenta.
+
+## Lo que cuesta
+
+Un índice GIN pesa bastante y es más lento de actualizar que un B-tree: cada cliente nuevo o cada cambio de nombre escribe varios trozos. Tamaño y tiempo de creación están en la medición de abajo. Además `pg_trgm` es una extensión que hay que instalar y mantener.
+
+## Cuándo no aplica
+
+- Con patrones de una o dos letras no hay un trozo de tres para buscar, y el índice no ayuda.
+- Si la tabla es pequeña, el recorrido completo basta.
+- Si la tabla recibe muchas escrituras sobre el nombre, el índice GIN se paga en cada una.
 
 ## Medición
 
