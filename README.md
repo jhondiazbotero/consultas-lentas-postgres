@@ -8,12 +8,12 @@ Ocho consultas que se ponen lentas en cualquier sistema, cada una con su arreglo
 
 Una tienda en línea inventada, con clientes, productos y pedidos, y un millón de pedidos generados. Sobre esos datos viven ocho pantallas o reportes que cualquiera ha visto ponerse lentos: buscar a alguien por correo, abrir los pedidos de un cliente, saltar a la página 900 de un listado, mostrar la cola de pendientes.
 
-Para cada una el proyecto trae cuatro cosas: la consulta lenta, el arreglo, la medición de las dos versiones y la prueba de que la versión arreglada devuelve exactamente las mismas filas. Los datos son falsos y salen siempre iguales, así que cualquiera puede repetir la medición en su máquina.
+Para cada una el proyecto trae cuatro cosas: la consulta lenta, el arreglo, la medición de las dos versiones y la prueba de que la versión arreglada devuelve exactamente las mismas filas. Los datos son falsos y salen siempre iguales, así que cualquiera puede repetir la medición en su máquina. El 1 % de los pedidos se carga solo con fecha, a las 00:00:00, como pasa en los sistemas reales con pedidos cargados sin hora, y el caso 03 lo usa.
 
 ## Lo que muestra este proyecto
 
 - Un núcleo de medición que corre cada caso paso a paso, toma la mediana de varias corridas y lee el plan de ejecución. Ver [`CaseRunner.cs`](src/QueryLab.Core/CaseRunner.cs).
-- Una comparación de resultados que respeta el orden cuando el caso lo pide, trata igual `1.5` y `1.50`, y no confunde un nulo con un texto vacío. Ver [`ResultComparer.cs`](src/QueryLab.Core/ResultComparer.cs).
+- Una comparación de resultados que respeta el orden cuando el caso lo pide, trata igual `1.5` y `1.50`, y no confunde un nulo con un texto vacío. Compara valores, no nombres de columna. Ver [`ResultComparer.cs`](src/QueryLab.Core/ResultComparer.cs).
 - Pruebas por caso con PostgreSQL real levantado con Testcontainers: mismas filas, plan esperado y la lenta lee más bloques que la rápida. Ver [`CaseTests.cs`](tests/QueryLab.IntegrationTests/CaseTests.cs).
 - Datos generados de forma determinista, con el mismo contenido en cualquier base. Ver [`seed.sql`](db/seed.sql).
 - Documentación que se llena sola desde los resultados: las tablas, el gráfico y las cifras de cada caso salen de `results/latest.json`. Ver [`DocsCommand.cs`](src/QueryLab.Runner/DocsCommand.cs).
@@ -38,7 +38,7 @@ Medido el 2026-11-27 03:16:41 UTC con PostgreSQL 18.7 (Debian 18.7-1.pgdg12+5), 
 | 08 · Índice parcial para la cola de pendientes | 29.45 ms | 0.035 ms | 841.3× | 9,093 → 102 | 42.58 ms · 632.0 kB | Sí |
 <!-- results:end -->
 
-Cómo leer la tabla. Los bloques leídos son los mismos en cada corrida, los milisegundos no. En consultas de centésimas de milisegundo, el «veces más rápida» baila mucho: el caso 01 salió 2,682.7× más rápido en una corrida y 1,617.3× en la otra, en la misma máquina y con los mismos datos. Por eso las conclusiones de cada caso se apoyan en los bloques y en el plan, y el tiempo sirve para ver el orden de magnitud.
+Cómo leer la tabla. Los bloques leídos son los mismos en cada corrida, los milisegundos no. En consultas de centésimas de milisegundo, el «veces más rápida» baila mucho: el caso 01 salió 2,682.7× más rápido en una corrida anterior y 1,617.3× en otra, también anterior, en la misma máquina y con los mismos datos entre ellas. Ninguna de las dos es la de la tabla de arriba, que es de otra corrida. Por eso las conclusiones de cada caso se apoyan en los bloques y en el plan, y el tiempo sirve para ver el orden de magnitud.
 
 El detalle completo está en [`results/latest.md`](results/latest.md), y los planes de cada consulta, lenta y rápida, en [`results/plans/`](results/plans).
 
@@ -46,7 +46,7 @@ El detalle completo está en [`results/latest.md`](results/latest.md), y los pla
 
 | Caso | Qué pide la pantalla | Qué lo arregla |
 |---|---|---|
-| [01 · Llave foránea sin índice](cases/01-missing-fk-index) | Los últimos 20 pedidos de un cliente | Un índice `(customer_id, created_at DESC, id DESC)` |
+| [01 · Llave foránea sin índice](cases/01-missing-fk-index) | Los últimos 10 pedidos de un cliente | Un índice `(customer_id, created_at DESC, id DESC)` |
 | [02 · Función sobre la columna](cases/02-function-on-column) | Encontrar a alguien por su correo, sin importar mayúsculas | Un índice sobre `lower(email)` |
 | [03 · Fecha convertida en la condición](cases/03-cast-on-date) | Los pedidos de un día | Escribir la condición como rango, sobre un índice que ya existe |
 | [04 · Comodín al inicio del texto](cases/04-leading-wildcard) | Buscar clientes por cualquier parte del nombre | `pg_trgm` y un índice GIN |
@@ -66,11 +66,11 @@ El ejecutor repite estos pasos por cada caso, sobre una sola conexión:
 5. Mide la consulta lenta: 2 corridas de calentamiento y 10 corridas de `EXPLAIN (ANALYZE, BUFFERS, TIMING OFF, FORMAT JSON)`. Se guarda la mediana.
 6. Aplica el arreglo y lo cronometra, y anota el tamaño de los índices que creó. Vuelve a correr `ANALYZE`.
 7. Mide la consulta rápida igual que la lenta.
-8. Compara las filas de las dos versiones.
+8. Compara las filas de las dos versiones, por valores y no por nombres de columna.
 9. Revisa que los planes tengan los nodos que el caso espera (por ejemplo, `Seq Scan` en la lenta e `Index Scan` en la rápida).
-10. Limpia otra vez, aunque algo haya fallado, y deja la base como estaba.
+10. Limpia otra vez, aunque algo haya fallado, y deja la base como estaba. El caso 04 borra la extensión `pg_trgm` al limpiar, aunque existiera antes de correrlo.
 
-La sesión fija tres ajustes: `jit = off`, porque la compilación JIT suma un tiempo que no tiene que ver con el índice; `max_parallel_workers_per_gather = 0`, para que el plan no cambie según los núcleos de la máquina; y `TimeZone = 'UTC'`, porque los casos con fechas dan el mismo resultado solo con la zona fija (el caso 03 depende de eso). `TIMING OFF` evita que `EXPLAIN` lea el reloj en cada nodo, que distorsiona las consultas muy cortas.
+La sesión fija tres ajustes: `jit = off`, porque la compilación JIT suma un tiempo que no tiene que ver con el índice; `max_parallel_workers_per_gather = 0`, para que el plan no cambie según los núcleos de la máquina; y `TimeZone = 'UTC'`, para que el mismo día dé las mismas filas en cualquier máquina. Las consultas con fechas dan lo mismo en cualquier zona, porque lenta y rápida interpretan el día en la zona de la sesión; lo que cambia con la zona es qué día de negocio se pide. `TIMING OFF` evita que `EXPLAIN` lea el reloj en cada nodo, que distorsiona las consultas muy cortas.
 
 Lo que esta medición no dice:
 
@@ -78,10 +78,12 @@ Lo que esta medición no dice:
 - Es una sola máquina, con Docker sobre WSL2 en Windows. Otra máquina da otros milisegundos.
 - Es una sola conexión, sin usuarios en paralelo ni escrituras mientras se lee.
 - Son tiempos del servidor (`Execution Time` de `EXPLAIN`), no del cliente: no incluyen la red ni el tiempo de leer las filas en la aplicación.
+- El paralelismo está apagado para que el plan no dependa de los núcleos de la máquina. Con los valores por defecto, las lecturas completas de la tabla podrían ir más rápido y las «veces» de la tabla serían menores.
+- Los parámetros se envían ligados, y PostgreSQL arma un plan para esos valores concretos. Una aplicación con sentencias preparadas puede terminar usando un plan genérico, distinto del que se ve aquí.
 
 ## Lo que salió mal en el camino
 
-Tres tropiezos reales, con su dato.
+Tres tropiezos reales. Las cifras de esta sección (574.65 ms, 447.01 ms, 219 ms y los 50 clientes del `char(2)`) son de corridas anteriores que no están en el repo, así que no se pueden reproducir con `results/`.
 
 **`char(2)` contra un parámetro `text`.** La columna del país era `char(2)`. Al compararla con un parámetro `text`, PostgreSQL convertía la columna en cada fila, y esa conversión le quita al planificador las estadísticas: estimaba 50 clientes cuando había 4039 (a escala `ci`). Con esa estimación elegía un plan pensado para pocas filas. Se cambió la columna a `text` con una regla que exige dos letras mayúsculas.
 
@@ -113,7 +115,7 @@ dotnet run -c Release --project src/QueryLab.Runner -- docs
 dotnet run -c Release --project src/QueryLab.Runner -- docs --check
 ```
 
-`seed` borra y vuelve a crear el esquema `shop`, así que apúntalo solo a una base de pruebas. `run` mide los ocho casos y escribe `results/`. `docs` llena las tablas y el gráfico desde `results/latest.json`, y `docs --check` sale con código 1 si algo no coincide. Para probar rápido, `seed --scale ci` carga una escala mucho más pequeña.
+`seed` borra y vuelve a crear el esquema `shop`, así que apúntalo solo a una base de pruebas. `run` mide los ocho casos y escribe `results/`. Con `run --case NN` mides un solo caso, y exige `--out` con una carpeta propia para no pisar el informe completo. `docs` llena las tablas y el gráfico desde `results/latest.json`, y `docs --check` sale con código 1 si algo no coincide. Para probar rápido, `seed --scale ci` carga una escala mucho más pequeña.
 
 Las pruebas necesitan Docker, porque levantan su propio PostgreSQL:
 
@@ -153,7 +155,7 @@ Una guía de equivalencias escrita, sin medir, en [`docs/oracle.md`](docs/oracle
 
 Slow-query laboratory for PostgreSQL. An invented online shop (customers, products, orders) with one million generated orders and eight screens or reports that get slow on any system. Each case has the slow query, the fix, a measurement of both versions, and a test that the fixed query returns exactly the same rows.
 
-A .NET 10 runner measures each case with `EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)`: two warm-up runs, ten measured runs, median. Session settings are fixed (`jit = off`, no parallel workers, `TimeZone = 'UTC'`). The numbers in the docs and the chart are generated from `results/latest.json`, and CI fails if they drift.
+A .NET 10 runner measures each case with `EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)`: two warm-up runs, ten measured runs, median. Session settings are fixed (`jit = off`, no parallel workers, `TimeZone = 'UTC'` so the same day gives the same rows on any machine). The numbers in the docs and the chart are generated from `results/latest.json`, and CI fails if they drift.
 
 Limits: warm cache, one machine (Docker on WSL2 on Windows), one connection, server-side times. Millisecond ratios on sub-millisecond queries vary a lot between runs, so conclusions rest on blocks read and on plan shape. To run it: `cp .env.example .env`, `docker compose up -d --wait`, then `seed --scale full`, `run` and `docs` with the runner (commands above). Tests need Docker. Text is in Spanish. The Oracle notes are written, not measured.
 
