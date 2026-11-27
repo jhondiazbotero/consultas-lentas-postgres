@@ -1,0 +1,8 @@
+{
+  "title": "Paginación profunda con OFFSET",
+  "ordered": true,
+  "slowPlanMustContain": [],
+  "fastPlanMustContain": [
+    { "nodeType": "Index Scan", "indexName": "ix_orders_created_id" }
+  ]
+}
