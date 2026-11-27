@@ -1,10 +1,63 @@
-# Caso 05: paginación profunda con OFFSET
+# Caso 05: Paginación profunda con OFFSET
 
-Pantalla: el listado de pedidos por fecha, y alguien salta a una página muy avanzada (cerca del 90 % del recorrido).
-Problema: `OFFSET` no salta filas, las lee y las descarta; entre más profunda la página, más trabajo, aunque el índice `(created_at, id)` ya exista para ese orden. El plan de la consulta lenta cambia con la escala, así que el caso se apoya en los bloques leídos.
-Arreglo: paginación por llave, `WHERE (created_at, id) > (última fecha, último id)`, que entra directo al índice en la posición de la página anterior.
-No hay DDL: cambia la consulta y la pantalla debe recordar la última fila vista en lugar del número de página.
-Las cifras medidas se agregan al final del proyecto (documento provisional).
+## Qué pide la pantalla
+
+El listado de pedidos por fecha, y alguien salta a una página muy avanzada (cerca del 90 % del recorrido).
+
+## La consulta lenta
+
+El orden de la pantalla ya tiene un índice sobre `(created_at, id)`. Es lo que ya existía:
+
+```sql
+CREATE INDEX ix_orders_created_id ON shop.orders (created_at, id);
+```
+
+La consulta lenta:
+
+```sql
+SELECT id, customer_id, created_at, total FROM shop.orders ORDER BY created_at, id LIMIT 50 OFFSET @skip
+```
+
+## Por qué es lenta
+
+`OFFSET` no salta filas: las lee y las descarta. Entre más profunda la página, más trabajo, aunque el índice exista. Esta consulta no tiene expectativa de plan: el planificador usa el índice y el plan parece sano. La delatan los bloques que lee. Plan de la consulta lenta, recortado:
+
+```text
+Limit  (cost=60086.90..60090.24 rows=50 width=30) (actual time=464.474..464.502 rows=50.00 loops=1)
+  Buffers: shared hit=903411
+  ->  Index Scan using ix_orders_created_id on orders  (cost=0.42..66763.18 rows=1000000 width=30) (actual time=0.011..445.567 rows=900050.00 loops=1)
+```
+
+Recorre el índice y la tabla 900050 filas para devolver 50, y el conteo de bloques lo muestra en la línea de `Buffers`.
+
+## El arreglo
+
+No hay DDL. La paginación pasa a ser por llave: la pantalla recuerda la última fila que mostró (su fecha y su id) y pide las que siguen:
+
+```sql
+SELECT id, customer_id, created_at, total FROM shop.orders WHERE (created_at, id) > (@after_created_at, @after_id) ORDER BY created_at, id LIMIT 50
+```
+
+La condición `(created_at, id) > (…)` entra al índice directamente en la posición de la página anterior. Plan de la consulta rápida, recortado:
+
+```text
+Limit  (cost=0.42..20.68 rows=50 width=30) (actual time=0.008..0.026 rows=50.00 loops=1)
+  Buffers: shared hit=53
+  ->  Index Scan using ix_orders_created_id on orders  (cost=0.42..39588.94 rows=97722 width=30) (actual time=0.007..0.024 rows=50.00 loops=1)
+        Index Cond: (ROW(created_at, id) > ROW('2026-04-01 06:03:32+00'::timestamp with time zone, '427098'::bigint))
+```
+
+Lee las 50 filas que pide la pantalla y unas pocas páginas del índice para llegar a ellas.
+
+## Lo que cuesta
+
+Nada en disco ni en escrituras. El costo está en la pantalla: ya no puede saltar a la «página 900», solo a la siguiente (o a la anterior, con una consulta en el otro sentido), y tiene que guardar la última fila vista en lugar de un número de página.
+
+## Cuándo no aplica
+
+- Si el usuario tiene que saltar a una página por su número, la paginación por llave no lo permite.
+- Si el orden no termina en una columna única, hay que agregarla (aquí es el `id`) o se pierden o se repiten filas.
+- Si el listado es corto, el `OFFSET` no pesa.
 
 ## Medición
 

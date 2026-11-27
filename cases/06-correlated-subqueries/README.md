@@ -1,10 +1,89 @@
-# Caso 06: subconsultas que se repiten por cada fila
+# Caso 06: Subconsultas que se repiten por cada fila
 
-Reporte: la lista de clientes de un país con cuántos pedidos tiene cada uno y la fecha de su último pedido.
-Problema: cada subconsulta correlacionada se ejecuta una vez por cliente, dos veces por fila; es el «N+1» de las aplicaciones, pero dentro de SQL. El índice `(customer_id, created_at)` ya existe y aun así son decenas de miles de búsquedas pequeñas.
-Arreglo: un solo `LEFT JOIN` con `GROUP BY`, que recorre el índice una vez y calcula las dos columnas juntas.
-Detalle que importa: se cuenta `count(o.customer_id)` y no `count(o.id)`. Con `o.id` la consulta necesita leer la tabla y no le basta el índice. El cliente sin pedidos sale con 0 y fecha nula en las dos versiones.
-Las cifras medidas se agregan al final del proyecto (documento provisional).
+## Qué pide la pantalla
+
+Un reporte con los clientes de un país, el número de pedidos de cada uno y la fecha de su último pedido.
+
+## La consulta lenta
+
+Ya existe un índice sobre `(customer_id, created_at)`. Es lo que ya existía:
+
+```sql
+CREATE INDEX ix_orders_customer_created_at ON shop.orders (customer_id, created_at);
+```
+
+La consulta lenta:
+
+```sql
+SELECT c.id, c.full_name,
+       (SELECT count(*) FROM shop.orders o WHERE o.customer_id = c.id) AS order_count,
+       (SELECT max(o.created_at) FROM shop.orders o WHERE o.customer_id = c.id) AS last_order_at
+FROM shop.customers c
+WHERE c.country_code = @country
+ORDER BY c.id
+```
+
+## Por qué es lenta
+
+Cada subconsulta se ejecuta una vez por cada cliente, o sea dos veces por fila. Es el «N+1» de las aplicaciones, pero dentro de SQL. Cada búsqueda es rápida, y aun así son decenas de miles de búsquedas. Plan de la consulta lenta, recortado:
+
+```text
+Index Scan using customers_pkey on customers c  (cost=0.42..463053.86 rows=80147 width=46) (actual time=0.020..191.349 rows=79876.00 loops=1)
+  Filter: (country_code = 'CO'::text)
+  Rows Removed by Filter: 120124
+  ...
+  Buffers: shared hit=483707
+  SubPlan 1
+    ->  Aggregate  (cost=4.54..4.55 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=79876)
+          ...
+          ->  Index Only Scan using ix_orders_customer_created_at on orders o  (cost=0.42..4.53 rows=6 width=0) (actual time=0.001..0.001 rows=5.00 loops=79876)
+```
+
+Los nodos con `loops=79876` son las subconsultas: una búsqueda en el índice por cada cliente del país, dos veces.
+
+## El arreglo
+
+Un solo `JOIN` con `GROUP BY`, que calcula las dos columnas juntas:
+
+```sql
+SELECT c.id, c.full_name, count(o.customer_id) AS order_count, max(o.created_at) AS last_order_at
+FROM shop.customers c
+LEFT JOIN shop.orders o ON o.customer_id = c.id
+WHERE c.country_code = @country
+GROUP BY c.id, c.full_name
+ORDER BY c.id
+```
+
+Fíjate en `count(o.customer_id)`: cuenta una columna que está en el índice. Con `count(o.id)` la consulta tendría que ir a la tabla por cada pedido, porque `id` no está en el índice. El cliente sin pedidos sale con 0 y fecha nula, en las dos versiones.
+
+Plan de la consulta rápida, recortado:
+
+```text
+GroupAggregate  (cost=2.39..49209.35 rows=80147 width=46) (actual time=0.016..136.904 rows=79876.00 loops=1)
+  ...
+  Buffers: shared hit=7106
+  ->  Merge Left Join  (cost=2.39..45402.37 rows=400735 width=46) (actual time=0.012..111.096 rows=399582.00 loops=1)
+        Merge Cond: (c.id = o.customer_id)
+        ...
+        ->  Index Only Scan using ix_orders_customer_created_at on orders o  (cost=0.42..30408.42 rows=1000000 width=16) (actual time=0.005..48.856 rows=999990.00 loops=1)
+              Heap Fetches: 0
+```
+
+Sigue siendo un `Merge Join`, pero ahora recorre el índice una sola vez y sin tocar la tabla (`Heap Fetches: 0`).
+
+### El tropiezo del caso
+
+La primera versión de este caso salió peor que el original. Usaba `count(o.id)` y un índice solo sobre `customer_id`. Medida a escala completa, la rápida tardó 574.65 ms y la lenta 447.01 ms. El planificador eligió un `Merge Join` que recorría el millón de pedidos por el índice y, para leer cada `id`, iba a la tabla pedido por pedido. Sin ningún índice, el mismo `JOIN` hacía un `Hash Join` y tardaba 219 ms: mejor que con el índice a medias. Se rediseñó con el índice `(customer_id, created_at)` y `count(o.customer_id)`, y entonces todo se resuelve con el índice. Esas cifras son de esa primera corrida; las de la medición de abajo son de la versión final.
+
+## Lo que cuesta
+
+Nada nuevo en disco, porque usa el índice que ya existía, pero ese índice tiene que incluir `created_at` además de `customer_id`, para que no haya que ir a la tabla. El `JOIN` también es una consulta más difícil de leer que dos subconsultas sueltas.
+
+## Cuándo no aplica
+
+- Si la pantalla muestra pocos clientes a la vez (por ejemplo, 20 por página), las subconsultas corren solo para esos y el problema casi no se nota.
+- Si se necesitan columnas del último pedido (no solo su fecha), el `GROUP BY` ya no alcanza y hay que usar otra forma, como `LATERAL`.
+- Si no hay índice por `customer_id`, el plan cambia y hay que medirlo de nuevo.
 
 ## Medición
 
