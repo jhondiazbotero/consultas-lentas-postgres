@@ -231,7 +231,7 @@ public static class Cli
     }
 
     private static string Describe(PlanExpectation expectation)
-        => $"{expectation.NodeType}{(expectation.Relation is null ? string.Empty : $" on {expectation.Relation}")}{(expectation.IndexName is null ? string.Empty : $" using {expectation.IndexName}")}";
+        => $"{expectation.NodeType ?? "a node"}{(expectation.Relation is null ? string.Empty : $" on {expectation.Relation}")}{(expectation.IndexName is null ? string.Empty : $" using {expectation.IndexName}")}";
 
     private static RepositoryLayout FindLayout(CliEnvironment environment)
     {

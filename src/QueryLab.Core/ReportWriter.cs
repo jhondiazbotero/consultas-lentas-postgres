@@ -98,7 +98,7 @@ public static class ReportWriter
 
     private static string Describe(PlanExpectation expectation)
     {
-        var text = expectation.NodeType;
+        var text = expectation.NodeType ?? "un nodo";
         if (expectation.Relation is not null)
         {
             text += $" sobre {expectation.Relation}";

@@ -124,13 +124,13 @@ public static partial class CaseLoader
 
         foreach (var item in list.EnumerateArray())
         {
-            var nodeType = ReadString(item, "nodeType");
-            if (string.IsNullOrWhiteSpace(nodeType))
+            var expectation = new PlanExpectation(ReadString(item, "nodeType"), ReadString(item, "indexName"), ReadString(item, "relation"));
+            if (expectation is { NodeType: null, IndexName: null, Relation: null })
             {
-                throw new InvalidOperationException($"every item of \"{name}\" needs a \"nodeType\"");
+                throw new InvalidOperationException($"every item of \"{name}\" needs a \"nodeType\", an \"indexName\" or a \"relation\"");
             }
 
-            expectations.Add(new PlanExpectation(nodeType, ReadString(item, "indexName"), ReadString(item, "relation")));
+            expectations.Add(expectation);
         }
 
         return expectations;

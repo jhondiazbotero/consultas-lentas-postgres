@@ -109,4 +109,13 @@ public sealed class ExplainPlanTests
         Assert.False(plan.Satisfies(new PlanExpectation("Index Scan", IndexName: "ix_orders_customer_created")));
         Assert.True(plan.Satisfies(new PlanExpectation("Bitmap Index Scan", IndexName: "ix_orders_customer_created")));
     }
+
+    [Fact]
+    public void Satisfies_WithoutNodeType_MatchesAnyNodeThatUsesTheIndex()
+    {
+        var plan = ExplainPlan.Parse(Read("plan-index-scan.json"));
+
+        Assert.True(plan.Satisfies(new PlanExpectation(IndexName: "ix_orders_customer_created")));
+        Assert.False(plan.Satisfies(new PlanExpectation(IndexName: "ix_other")));
+    }
 }

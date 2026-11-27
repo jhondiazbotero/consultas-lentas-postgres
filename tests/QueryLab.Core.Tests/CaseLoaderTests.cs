@@ -62,6 +62,16 @@ public sealed class CaseLoaderTests : IDisposable
     }
 
     [Fact]
+    public void Load_ExpectationWithOnlyAnIndexName_IsValid()
+    {
+        var directory = MakeCase("01-index-only", """{ "title": "x", "ordered": true, "fastPlanMustContain": [{ "indexName": "ix_a" }] }""");
+
+        var lab = CaseLoader.Load(directory);
+
+        Assert.Equal([new PlanExpectation(IndexName: "ix_a")], lab.FastPlanMustContain);
+    }
+
+    [Fact]
     public void Load_WithoutOptionalFiles_LeavesThemNull()
     {
         var lab = CaseLoader.Load(MakeCase("02-basic"));
@@ -101,7 +111,7 @@ public sealed class CaseLoaderTests : IDisposable
     [InlineData("{ \"title\": \"  \", \"ordered\": true }")]
     [InlineData("{ \"title\": \"x\" }")]
     [InlineData("{ \"title\": \"x\", \"ordered\": \"yes\" }")]
-    [InlineData("{ \"title\": \"x\", \"ordered\": true, \"slowPlanMustContain\": [{ \"relation\": \"orders\" }] }")]
+    [InlineData("{ \"title\": \"x\", \"ordered\": true, \"slowPlanMustContain\": [{}] }")]
     [InlineData("{ \"title\": \"x\", \"ordered\": true, \"fastPlanMustContain\": {} }")]
     public void Load_InvalidCaseJson_ThrowsWithThePathOfTheFile(string json)
     {

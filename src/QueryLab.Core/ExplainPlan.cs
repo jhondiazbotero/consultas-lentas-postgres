@@ -77,7 +77,7 @@ public sealed class ExplainPlan
         ArgumentNullException.ThrowIfNull(expectation);
 
         return Nodes.Any(node =>
-            node.NodeType == expectation.NodeType
+            (expectation.NodeType is null || node.NodeType == expectation.NodeType)
             && (expectation.IndexName is null || node.IndexName == expectation.IndexName)
             && (expectation.Relation is null || node.RelationName == expectation.Relation));
     }
