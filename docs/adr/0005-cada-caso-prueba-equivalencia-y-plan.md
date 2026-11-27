@@ -8,13 +8,13 @@ Un arreglo que cambia lo que devuelve la consulta no es un arreglo. Y un README 
 
 ## Decisión
 
-Cada caso se comprueba con tres reglas, en las pruebas de integración (`CaseTests`, sobre su propia base a escala `ci`) y en cada corrida de `run`:
+Cada caso se comprueba con tres reglas. Las dos primeras corren en las pruebas de integración (`CaseTests`, sobre su propia base a escala `ci`) y en cada corrida de `run`; la tercera solo en las pruebas:
 
 1. La consulta rápida devuelve las mismas filas que la lenta. `ResultComparer` compara en orden si el caso lo pide (`ordered`) y como conjunto si no, y trata igual los decimales de distinta escala.
 2. Los planes tienen los nodos que `case.json` espera: por ejemplo, `Seq Scan` sobre `orders` en la lenta e `Index Scan` con un índice concreto en la rápida. El caso 05 no tiene expectativa para la lenta, porque usa el índice que ya existía: la delatan los bloques.
-3. La lenta lee más bloques que la rápida (`Shared Hit` más `Shared Read`). Esta regla no depende del reloj, así que no se mueve con el ruido de la máquina.
+3. La lenta lee más bloques que la rápida (`Shared Hit` más `Shared Read`). Esta regla no depende del reloj, así que no se mueve con el ruido de la máquina. `run` no la revisa: solo informa los bloques.
 
-Si un caso no pasa, `run` sale con código 1 y lo dice.
+Si un caso no pasa las dos primeras, `run` sale con código 1 y lo dice.
 
 ## Consecuencias
 

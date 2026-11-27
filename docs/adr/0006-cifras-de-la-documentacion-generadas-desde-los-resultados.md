@@ -13,7 +13,7 @@ Los números de la documentación salen de `results/latest.json`, que escribe `r
 - `docs` llena las tablas entre los marcadores `<!-- results:start -->` y `<!-- results:end -->` del README principal, y entre `<!-- measured:start -->` y `<!-- measured:end -->` en el de cada caso. También escribe `results/chart.svg` y `results/latest.md`.
 - `docs --check` no escribe nada: sale con código 1 si alguno de esos archivos no coincide con el JSON.
 - El CI corre `docs --check` en el job de construcción y pruebas. Si alguien edita a mano una cifra entre marcadores, o cambia `results/` sin correr `docs`, el CI falla.
-- Fuera de los marcadores no hay cifras de medición. El texto solo cita datos que se pueden ver en `results/plans/` (nodos y filas) y tropiezos del camino, dichos como lo que son.
+- Fuera de los marcadores no hay cifras de la medición vigente. El texto solo cita datos que se pueden ver en `results/plans/` (nodos y filas). La sección de tropiezos del README cita cifras de corridas anteriores, marcadas como tales, que no están en el repo.
 
 ## Consecuencias
 
