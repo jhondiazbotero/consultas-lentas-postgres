@@ -8,7 +8,7 @@ CREATE TABLE shop.customers (
     id           bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     email        text        NOT NULL UNIQUE,
     full_name    text        NOT NULL,
-    country_code char(2)     NOT NULL,
+    country_code text        NOT NULL CHECK (country_code ~ '^[A-Z]{2}$'),
     created_at   timestamptz NOT NULL
 );
 
