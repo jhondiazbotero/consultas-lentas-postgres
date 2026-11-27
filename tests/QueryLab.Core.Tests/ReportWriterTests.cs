@@ -45,7 +45,7 @@ public sealed class ReportWriterTests
 
             - Fecha (UTC): 2026-11-26 15:30:00
             - PostgreSQL: 18.7 (Debian 18.7-1.pgdg12+1)
-            - Escala: 10000 clientes, 2000 productos, 50000 pedidos, 125000 líneas de pedido
+            - Escala: 10,000 clientes, 2,000 productos, 50,000 pedidos, 125,000 líneas de pedido
             - Máquina: Ubuntu 26.04 LTS, 8 procesadores, CPU: Test CPU @ 3.00GHz, memoria: 15.5 GB
             - Ajustes de sesión: `TimeZone = 'UTC'`, `jit = off`, `max_parallel_workers_per_gather = 0`
             - Calentamiento: 2 ejecuciones; corridas medidas: 10 (se reporta la mediana)
@@ -66,6 +66,96 @@ public sealed class ReportWriterTests
         var markdown = ReportWriter.ToMarkdown(Report(Good(), Bad()));
 
         Assert.Equal(expected, markdown);
+    }
+
+    [Fact]
+    public void ToMarkdown_BigNumbers_UseACommaAsThousandsSeparator()
+    {
+        var big = Good() with
+        {
+            Slow = Measurement(1462.49, 903_411, 0),
+            Fast = Measurement(0.11, 50, 3),
+            Fix = new FixMeasurement(1462.49, [new CreatedIndex("ix_big", 1_572_864)]),
+        };
+
+        var markdown = ReportWriter.ToMarkdown(Report(big));
+
+        Assert.Contains("| 01 · Llave foránea sin índice | 1,462.49 ms | 0.110 ms | 13,295.4× | 903,411 → 53 | 1,462.49 ms · 1.5 MB | Sí |\n", markdown);
+    }
+
+    [Theory]
+    [InlineData(0, "0")]
+    [InlineData(999, "999")]
+    [InlineData(1000, "1,000")]
+    [InlineData(903_411, "903,411")]
+    [InlineData(2_998_563, "2,998,563")]
+    public void FormatCount_GroupsThousandsWithAComma(long count, string expected)
+    {
+        Assert.Equal(expected, ReportWriter.FormatCount(count));
+    }
+
+    [Theory]
+    [InlineData(0.0149, "0.015 ms")]
+    [InlineData(999.994, "999.99 ms")]
+    [InlineData(1000.0, "1,000.00 ms")]
+    [InlineData(1462.494, "1,462.49 ms")]
+    public void FormatMs_GroupsThousandsFromOneThousandMilliseconds(double milliseconds, string expected)
+    {
+        Assert.Equal(expected, ReportWriter.FormatMs(milliseconds));
+    }
+
+    [Theory]
+    [InlineData(1.84, "1.8×")]
+    [InlineData(999.94, "999.9×")]
+    [InlineData(13111.3, "13,111.3×")]
+    public void FormatSpeedup_GroupsThousandsFromOneThousand(double factor, string expected)
+    {
+        Assert.Equal(expected, ReportWriter.FormatSpeedup(factor));
+    }
+
+    [Fact]
+    public void FromJson_RoundTrip_GivesTheSameJson()
+    {
+        var json = ReportWriter.ToJson(Report(Good(), Bad()));
+
+        var again = ReportWriter.ToJson(ReportWriter.FromJson(json));
+
+        Assert.Equal(json, again);
+    }
+
+    [Fact]
+    public void FromJson_ReadsTheValuesBack()
+    {
+        var report = ReportWriter.FromJson(ReportWriter.ToJson(Report(Good(), Bad())));
+
+        Assert.Equal(new DateTimeOffset(2026, 11, 26, 15, 30, 0, TimeSpan.Zero), report.GeneratedAtUtc);
+        Assert.Equal(125000, report.Scale.OrderItems);
+        Assert.Equal(2, report.Cases.Count);
+        Assert.Equal("ix_orders_customer_created", report.Cases[0].Fix!.Indexes[0].Name);
+        Assert.Null(report.Cases[1].Fix);
+        Assert.False(report.Cases[1].Comparison.Equivalent);
+        Assert.Equal("Seq Scan", report.Cases[1].SlowMissing[0].NodeType);
+    }
+
+    [Fact]
+    public void FromJson_InfiniteSpeedup_StillRoundTrips()
+    {
+        var json = ReportWriter.ToJson(Report(Good() with { Fast = Measurement(0, 1, 0) }));
+
+        Assert.Equal(json, ReportWriter.ToJson(ReportWriter.FromJson(json)));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("not json")]
+    [InlineData("null")]
+    [InlineData("[]")]
+    [InlineData("{\"postgresVersion\": \"18.7\"}")]
+    public void FromJson_InvalidJson_ThrowsInvalidOperationWithAClearMessage(string json)
+    {
+        var exception = Assert.Throws<InvalidOperationException>(() => ReportWriter.FromJson(json));
+
+        Assert.Contains("results", exception.Message, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
