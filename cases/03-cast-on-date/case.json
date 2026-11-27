@@ -1,0 +1,10 @@
+{
+  "title": "Fecha convertida en la condición",
+  "ordered": true,
+  "slowPlanMustContain": [
+    { "nodeType": "Seq Scan", "relation": "orders" }
+  ],
+  "fastPlanMustContain": [
+    { "indexName": "ix_orders_created_at" }
+  ]
+}
