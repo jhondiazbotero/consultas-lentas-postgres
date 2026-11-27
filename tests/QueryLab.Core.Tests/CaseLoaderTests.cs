@@ -131,19 +131,30 @@ public sealed class CaseLoaderTests : IDisposable
     }
 
     [Fact]
-    public void LoadAll_OrdersByNameAndIgnoresFoldersThatAreNotCases()
+    public void LoadAll_OrdersByNameAndIgnoresPlainFiles()
     {
         MakeCase("10-last");
         MakeCase("02-second");
         MakeCase("01-first");
-        Directory.CreateDirectory(Path.Combine(_temp, "_template"));
-        Directory.CreateDirectory(Path.Combine(_temp, "1-short"));
-        Directory.CreateDirectory(Path.Combine(_temp, "03-Upper"));
         File.WriteAllText(Path.Combine(_temp, "05-a-file"), "not a folder");
 
         var cases = CaseLoader.LoadAll(_temp);
 
         Assert.Equal(["01-first", "02-second", "10-last"], cases.Select(lab => lab.Id));
+    }
+
+    [Theory]
+    [InlineData("_template")]
+    [InlineData("1-short")]
+    [InlineData("03-Upper")]
+    public void LoadAll_AFolderThatIsNotACaseName_ThrowsWithItsPath(string name)
+    {
+        MakeCase("01-first");
+        Directory.CreateDirectory(Path.Combine(_temp, name));
+
+        var exception = Assert.Throws<InvalidOperationException>(() => CaseLoader.LoadAll(_temp));
+
+        Assert.Contains(Path.Combine(_temp, name), exception.Message);
     }
 
     [Fact]

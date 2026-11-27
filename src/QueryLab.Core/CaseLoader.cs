@@ -8,7 +8,8 @@ public static partial class CaseLoader
 {
     private static readonly string[] RequiredFiles = ["case.json", "slow.sql", "fast.sql", "cleanup.sql", "README.md"];
 
-    /// <summary>Loads every folder of <paramref name="casesDirectory"/> whose name looks like <c>NN-slug</c>, in name order.</summary>
+    /// <summary>Loads every folder of <paramref name="casesDirectory"/> in name order; plain files are ignored.</summary>
+    /// <exception cref="InvalidOperationException">A folder is not named <c>NN-slug</c>, or a case is incomplete or invalid; the message has the path.</exception>
     public static IReadOnlyList<LabCase> LoadAll(string casesDirectory)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(casesDirectory);
@@ -18,7 +19,6 @@ public static partial class CaseLoader
         }
 
         return [.. Directory.EnumerateDirectories(casesDirectory)
-            .Where(path => IsCaseName(Path.GetFileName(path)))
             .Order(StringComparer.Ordinal)
             .Select(Load)];
     }
