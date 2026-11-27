@@ -51,7 +51,7 @@ public sealed record CliArguments(
               Writes results/chart.svg and the generated sections of README.md and of each case README
               (between the <!-- results:start --> and <!-- measured:start --> markers) from the results file.
               With --check it writes nothing and exits with 1 when any of those files is out of date.
-              It does not need a connection.
+              It fails (exit 1) when a folder of cases/ is not in the results file. It does not need a connection.
 
         The connection (seed and run) comes from the QUERYLAB_CONNECTION environment variable.
         Exit codes: 0 all good, 1 a case did not pass or the documentation is out of date, 2 wrong usage or missing connection, 3 the command failed.

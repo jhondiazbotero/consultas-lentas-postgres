@@ -4,7 +4,7 @@ namespace QueryLab.Runner;
 
 /// <summary>
 /// The <c>docs</c> command: writes <c>results/chart.svg</c>, <c>latest.md</c> next to the input and the generated sections of the READMEs from the results file,
-/// or, with <c>--check</c>, only reports which of those files would change.
+/// or, with <c>--check</c>, only reports which of those files would change. A case folder that is not in the report is an error in both modes.
 /// </summary>
 public static class DocsCommand
 {
@@ -26,7 +26,14 @@ public static class DocsCommand
                 ? Path.Combine(layout.Root, "results", "latest.json")
                 : Path.GetFullPath(arguments.InputPath, environment.StartDirectory);
 
-            var targets = await BuildTargetsAsync(layout, input, cancellationToken);
+            var (targets, unmeasured) = await BuildTargetsAsync(layout, input, cancellationToken);
+            if (unmeasured.Count > 0)
+            {
+                await environment.Error.WriteLineAsync(
+                    $"The report {Path.GetRelativePath(layout.Root, input)} has no results for these case folders: {string.Join(", ", unmeasured)}. Run the cases again before generating the documentation.");
+                return Cli.CaseFailed;
+            }
+
             var outdated = new List<Target>();
             foreach (var target in targets)
             {
@@ -47,7 +54,7 @@ public static class DocsCommand
         }
     }
 
-    private static async Task<IReadOnlyList<Target>> BuildTargetsAsync(RepositoryLayout layout, string input, CancellationToken cancellationToken)
+    private static async Task<(IReadOnlyList<Target> Targets, IReadOnlyList<string> Unmeasured)> BuildTargetsAsync(RepositoryLayout layout, string input, CancellationToken cancellationToken)
     {
         LabReport report;
         try
@@ -70,6 +77,7 @@ public static class DocsCommand
         var caseDirectories = Directory.Exists(layout.CasesDirectory)
             ? Directory.GetDirectories(layout.CasesDirectory).Order(StringComparer.Ordinal).ToArray()
             : Array.Empty<string>();
+        var unmeasured = new List<string>();
         foreach (var directory in caseDirectories)
         {
             var id = Path.GetFileName(directory);
@@ -77,9 +85,13 @@ public static class DocsCommand
             {
                 targets.Add(await ReplaceSectionAsync(Path.Combine(directory, "README.md"), CaseSection, DocsWriter.CaseTable(report, id), cancellationToken));
             }
+            else
+            {
+                unmeasured.Add(id);
+            }
         }
 
-        return targets;
+        return (targets, unmeasured);
     }
 
     private static async Task<Target> ReplaceSectionAsync(string path, string section, string content, CancellationToken cancellationToken)

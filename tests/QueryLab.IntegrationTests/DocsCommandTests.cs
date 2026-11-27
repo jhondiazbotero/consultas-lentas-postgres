@@ -14,7 +14,6 @@ public sealed class DocsCommandTests : IDisposable
         Write("README.md", "# Lab\n\n## Resultados\n\n<!-- results:start -->\n<!-- results:end -->\n");
         Write("cases/01-missing-fk-index/README.md", "# Caso 01\n\nTexto.\n\n## Medición\n\n<!-- measured:start -->\n<!-- measured:end -->\n");
         Write("cases/02-function-on-column/README.md", "# Caso 02\n\n## Medición\n\n<!-- measured:start -->\n<!-- measured:end -->\n");
-        Write("cases/09-not-measured/README.md", "# Caso 09\n\nSin marcadores y sin medir.\n");
         Write("results/latest.json", ReportWriter.ToJson(Report()) + "\n");
     }
 
@@ -78,11 +77,28 @@ public sealed class DocsCommandTests : IDisposable
     }
 
     [Fact]
-    public async Task Docs_LeavesAloneTheCasesThatAreNotInTheReport()
+    public async Task Docs_ACaseFolderThatIsNotInTheReport_ExitsWithOneNamesItAndWritesNothing()
+    {
+        Write("cases/09-not-measured/README.md", "# Caso 09\n\nSin marcadores y sin medir.\n");
+
+        var (code, _, error) = await RunAsync("docs");
+
+        Assert.Equal(1, code);
+        Assert.Contains("09-not-measured", error);
+        Assert.False(File.Exists(PathOf("results/chart.svg")), "nothing is written when a case is missing from the report");
+        Assert.Equal("# Caso 09\n\nSin marcadores y sin medir.\n", Read("cases/09-not-measured/README.md"));
+    }
+
+    [Fact]
+    public async Task Check_ACaseFolderThatIsNotInTheReport_ExitsWithOneAndNamesIt()
     {
         await RunAsync("docs");
+        Write("cases/09-not-measured/README.md", "# Caso 09\n");
 
-        Assert.Equal("# Caso 09\n\nSin marcadores y sin medir.\n", Read("cases/09-not-measured/README.md"));
+        var (code, _, error) = await RunAsync("docs", "--check");
+
+        Assert.Equal(1, code);
+        Assert.Contains("09-not-measured", error);
     }
 
     [Fact]
