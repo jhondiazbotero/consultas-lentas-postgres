@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/QueryLab.Core/QueryLab.Core.csproj" />
+    <ProjectReference Include="../../src/QueryLab.Runner/QueryLab.Runner.csproj" />
   </ItemGroup>
 
 </Project>

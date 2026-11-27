@@ -17,19 +17,26 @@ public sealed class TestDatabase : IAsyncDisposable
     private readonly NpgsqlDataSource _admin;
     private readonly string _name;
 
-    private TestDatabase(NpgsqlDataSource admin, NpgsqlDataSource dataSource, string name)
+    private TestDatabase(NpgsqlDataSource admin, NpgsqlDataSource dataSource, string name, string connectionString)
     {
         _admin = admin;
         _dataSource = dataSource;
         _name = name;
+        ConnectionString = connectionString;
     }
+
+    /// <summary>The connection string of this database, as the runner would receive it in its environment variable.</summary>
+    public string ConnectionString { get; }
 
     public NpgsqlDataSource DataSource => _dataSource;
 
     /// <summary>How long the last call to <see cref="SeedAsync"/> took, VACUUM ANALYZE included.</summary>
     public TimeSpan LastSeedDuration { get; private set; }
 
-    public static async Task<TestDatabase> CreateAsync(PostgresFixture fixture)
+    /// <summary>A database with nothing in it (no schema, no seed function): the <c>seed</c> command has to build everything.</summary>
+    public static Task<TestDatabase> CreateBareAsync(PostgresFixture fixture) => CreateAsync(fixture, applySchema: false);
+
+    public static async Task<TestDatabase> CreateAsync(PostgresFixture fixture, bool applySchema = true)
     {
         var cancellation = TestContext.Current.CancellationToken;
         var layout = RepositoryLayout.FromDirectory(AppContext.BaseDirectory);
@@ -43,10 +50,14 @@ public sealed class TestDatabase : IAsyncDisposable
 
         var builder = new NpgsqlConnectionStringBuilder(fixture.AdminConnectionString) { Database = name };
         var dataSource = NpgsqlDataSource.Create(builder.ConnectionString);
-        var database = new TestDatabase(admin, dataSource, name);
+        var database = new TestDatabase(admin, dataSource, name, builder.ConnectionString);
 
-        await database.ExecuteAsync(await File.ReadAllTextAsync(layout.SchemaPath, cancellation));
-        await database.ExecuteAsync(await File.ReadAllTextAsync(layout.SeedPath, cancellation));
+        if (applySchema)
+        {
+            await database.ExecuteAsync(await File.ReadAllTextAsync(layout.SchemaPath, cancellation));
+            await database.ExecuteAsync(await File.ReadAllTextAsync(layout.SeedPath, cancellation));
+        }
+
         return database;
     }
 
