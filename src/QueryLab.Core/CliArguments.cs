@@ -46,6 +46,7 @@ public sealed record CliArguments(
           querylab run [--case NN] [--runs 10] [--warmup 2] [--out results]
               Runs the cases (or the one whose folder starts with NN) and writes
               <out>/latest.json, <out>/latest.md and <out>/plans/<case>/{slow,fast}.txt.
+              --case writes a partial report, so it requires its own --out.
           querylab docs [--in results/latest.json] [--check]
               Writes results/chart.svg and the generated sections of README.md and of each case README
               (between the <!-- results:start --> and <!-- measured:start --> markers) from the results file.
@@ -104,6 +105,11 @@ public sealed record CliArguments(
     private static CliArguments ParseRun(string[] args)
     {
         var options = ReadOptions(args, ["--case", "--runs", "--warmup", "--out"]);
+        if (options.ContainsKey("--case") && !options.ContainsKey("--out"))
+        {
+            throw Fail("--case writes a partial report; give it its own --out so results/ keeps the full run.");
+        }
+
         return new CliArguments(
             CliCommand.Run,
             CasePrefix: options.GetValueOrDefault("--case"),

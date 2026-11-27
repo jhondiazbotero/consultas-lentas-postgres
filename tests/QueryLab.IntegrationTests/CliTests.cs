@@ -43,6 +43,15 @@ public sealed class CliTests
     }
 
     [Fact]
+    public async Task RunWithCaseButWithoutOut_ExitsWithTwoAndExplainsWhy()
+    {
+        var (code, _, error) = await RunAsync(["run", "--case", "01"], connection: $"Host=localhost;Username=u;Password={Password}");
+
+        Assert.Equal(2, code);
+        Assert.Contains("--case writes a partial report; give it its own --out so results/ keeps the full run", error);
+    }
+
+    [Fact]
     public async Task BadArguments_ExitWithTwoAndShowTheUsage()
     {
         var (code, _, error) = await RunAsync(["run", "--nope"], connection: null);

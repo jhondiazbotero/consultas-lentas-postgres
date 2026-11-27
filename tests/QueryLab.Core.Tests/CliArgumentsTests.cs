@@ -59,6 +59,8 @@ public sealed class CliArgumentsTests
     [InlineData(new[] { "run", "01" }, "Unexpected argument '01'")]
     [InlineData(new[] { "explode" }, "Unknown command 'explode'")]
     [InlineData(new[] { "help", "run" }, "help")]
+    [InlineData(new[] { "run", "--case", "03" }, "--case writes a partial report; give it its own --out so results/ keeps the full run")]
+    [InlineData(new[] { "run", "--case", "03", "--runs", "3" }, "give it its own --out")]
     public void Parse_BadCommandLine_ThrowsWithTheProblemAndTheUsage(string[] args, string expected)
     {
         var exception = Assert.Throws<CliUsageException>(() => CliArguments.Parse(args));
@@ -66,6 +68,15 @@ public sealed class CliArgumentsTests
         Assert.Contains(expected, exception.Message);
         Assert.Contains("Usage:", exception.Message);
         Assert.Contains("querylab seed --scale ci|full", exception.Message);
+    }
+
+    [Fact]
+    public void Parse_RunWithCaseAndTheDefaultFolderGivenExplicitly_IsAccepted()
+    {
+        var arguments = CliArguments.Parse(["run", "--case", "03", "--out", "results"]);
+
+        Assert.Equal("03", arguments.CasePrefix);
+        Assert.Equal("results", arguments.OutputDirectory);
     }
 
     [Fact]
