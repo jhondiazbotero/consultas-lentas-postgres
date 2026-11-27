@@ -1,0 +1,120 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up .NET (version from global.json)
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-
+
+      - name: Restore
+        run: dotnet restore QueryLab.slnx
+
+      # Warnings are errors (Directory.Build.props), so a warning fails this step.
+      - name: Build
+        run: dotnet build QueryLab.slnx -c Release --no-restore
+
+      # The integration tests start PostgreSQL with Testcontainers; ubuntu-latest ships Docker.
+      # One TRX per test project (per-module layout), so the files do not overwrite each other.
+      - name: Test
+        run: >
+          dotnet test --solution QueryLab.slnx -c Release --no-build
+          --results-directory ./TestResults
+          --results-directory-layout per-module
+          --report-xunit-trx
+          --report-xunit-trx-filename results.trx
+
+      - name: Upload test results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: TestResults/**/*.trx
+          if-no-files-found: warn
+
+  lab-smoke:
+    name: Lab smoke (scale ci)
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18.7-bookworm
+        env:
+          POSTGRES_DB: querylab
+          POSTGRES_USER: querylab
+          # Test value for CI, not a secret: the container is ephemeral and only lives on this runner.
+          POSTGRES_PASSWORD: ci-only-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U querylab -d querylab"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      QUERYLAB_CONNECTION: Host=localhost;Port=5432;Database=querylab;Username=querylab;Password=ci-only-password
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up .NET (version from global.json)
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-
+
+      - name: Seed the database
+        run: dotnet run -c Release --project src/QueryLab.Runner -- seed --scale ci
+
+      # In CI the cases are checked to pass (same results, expected plans); timings are not published (shared machines add noise).
+      - name: Run the cases
+        run: dotnet run -c Release --project src/QueryLab.Runner -- run --runs 3 --warmup 1 --out ci-results
+
+      - name: Upload results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ci-results
+          path: ci-results/
+          if-no-files-found: warn
