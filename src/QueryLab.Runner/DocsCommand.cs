@@ -3,7 +3,7 @@ using QueryLab.Core;
 namespace QueryLab.Runner;
 
 /// <summary>
-/// The <c>docs</c> command: writes <c>results/chart.svg</c> and the generated sections of the READMEs from the results file,
+/// The <c>docs</c> command: writes <c>results/chart.svg</c>, <c>latest.md</c> next to the input and the generated sections of the READMEs from the results file,
 /// or, with <c>--check</c>, only reports which of those files would change.
 /// </summary>
 public static class DocsCommand
@@ -59,7 +59,12 @@ public static class DocsCommand
             throw new InvalidOperationException($"{input}: {exception.Message}", exception);
         }
 
-        var targets = new List<Target> { new(Path.Combine(layout.Root, "results", "chart.svg"), ChartWriter.ToSvg(report)) };
+        var targets = new List<Target>
+        {
+            new(Path.Combine(layout.Root, "results", "chart.svg"), ChartWriter.ToSvg(report)),
+            // Rewritten too, so its numbers follow the current format of the report.
+            new(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(input))!, "latest.md"), ReportWriter.ToMarkdown(report)),
+        };
         targets.Add(await ReplaceSectionAsync(Path.Combine(layout.Root, "README.md"), ResultsSection, DocsWriter.ResultsTable(report), cancellationToken));
 
         var caseDirectories = Directory.Exists(layout.CasesDirectory)

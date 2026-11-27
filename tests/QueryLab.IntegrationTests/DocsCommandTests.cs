@@ -64,6 +64,7 @@ public sealed class DocsCommandTests : IDisposable
         Assert.Equal(0, code);
         Assert.Equal(string.Empty, error);
         Assert.StartsWith("<svg ", Read("results/chart.svg"));
+        Assert.Equal(ReportWriter.ToMarkdown(ReportWriter.FromJson(Read("results/latest.json"))), Read("results/latest.md"));
         Assert.Contains("| 01 · Llave foránea sin índice | 12.50 ms | 0.050 ms | 250.0× | 903,411 → 53 |", Read("README.md"));
         Assert.Contains("<!-- results:start -->\nMedido el 2026-11-26 15:30:00 UTC", Read("README.md"));
         Assert.Contains("| Bloques leídos | 903,411 | 53 |", Read("cases/01-missing-fk-index/README.md"));
