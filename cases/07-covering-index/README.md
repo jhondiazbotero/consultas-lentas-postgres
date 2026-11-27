@@ -23,17 +23,19 @@ SELECT order_id, quantity, unit_price FROM shop.order_items WHERE product_id = @
 El índice se usa, pero guarda solo `product_id`. Para cada entrada hay que ir a la tabla a buscar `quantity` y `unit_price`, y después ordenar por pedido. Plan de la consulta lenta, recortado:
 
 ```text
-Sort  (cost=581.74..582.12 rows=151 width=18) (actual time=0.078..0.081 rows=139.00 loops=1)
+Sort  (cost=574.31..574.68 rows=149 width=18) (actual time=0.085..0.088 rows=139.00 loops=1)
   ...
   Buffers: shared hit=142
-  ->  Bitmap Heap Scan on order_items  (cost=5.60..576.27 rows=151 width=18) (actual time=0.018..0.070 rows=139.00 loops=1)
+  ->  Bitmap Heap Scan on order_items  (cost=5.58..568.93 rows=149 width=18) (actual time=0.017..0.077 rows=139.00 loops=1)
         Recheck Cond: (product_id = '10001'::bigint)
         Heap Blocks: exact=139
         ...
-        ->  Bitmap Index Scan on ix_order_items_product  (cost=0.00..5.56 rows=151 width=0) (actual time=0.007..0.007 rows=139.00 loops=1)
+        ->  Bitmap Index Scan on ix_order_items_product  (cost=0.00..5.55 rows=149 width=0) (actual time=0.007..0.007 rows=139.00 loops=1)
 ```
 
 Casi una página de la tabla por cada fila (`Heap Blocks: exact=139` para 139 filas).
+
+La comparación de este caso es sin orden (`ordered: false`), porque `ORDER BY order_id` no es un orden total: un pedido puede tener dos líneas del mismo producto, y entre ellas el orden queda sin definir.
 
 ## El arreglo
 
@@ -46,7 +48,7 @@ CREATE INDEX ix_order_items_product_covering ON shop.order_items (product_id, or
 La consulta rápida es idéntica a la lenta. Plan de la consulta rápida, recortado:
 
 ```text
-Index Only Scan using ix_order_items_product_covering on order_items  (cost=0.43..7.04 rows=149 width=18) (actual time=0.006..0.015 rows=139.00 loops=1)
+Index Only Scan using ix_order_items_product_covering on order_items  (cost=0.43..7.09 rows=152 width=18) (actual time=0.006..0.015 rows=139.00 loops=1)
   Index Cond: (product_id = '10001'::bigint)
   Heap Fetches: 0
   Index Searches: 1
