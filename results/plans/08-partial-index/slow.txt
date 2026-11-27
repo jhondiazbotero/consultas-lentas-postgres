@@ -1,0 +1,12 @@
+Limit  (cost=22389.22..22389.47 rows=100 width=24) (actual time=28.586..28.595 rows=100.00 loops=1)
+  Buffers: shared hit=9093
+  ->  Sort  (cost=22389.22..22441.30 rows=20833 width=24) (actual time=28.585..28.589 rows=100.00 loops=1)
+        Sort Key: created_at, id
+        Sort Method: top-N heapsort  Memory: 36kB
+        Buffers: shared hit=9093
+        ->  Seq Scan on orders  (cost=0.00..21593.00 rows=20833 width=24) (actual time=0.006..27.398 rows=20070.00 loops=1)
+              Filter: (status = 'pending'::text)
+              Rows Removed by Filter: 979930
+              Buffers: shared hit=9093
+Planning Time: 0.059 ms
+Execution Time: 28.609 ms

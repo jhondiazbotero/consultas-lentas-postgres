@@ -1,0 +1,26 @@
+Index Scan using customers_pkey on customers c  (cost=0.42..463053.86 rows=80147 width=46) (actual time=0.020..191.349 rows=79876.00 loops=1)
+  Filter: (country_code = 'CO'::text)
+  Rows Removed by Filter: 120124
+  Index Searches: 1
+  Buffers: shared hit=483707
+  SubPlan 1
+    ->  Aggregate  (cost=4.54..4.55 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=79876)
+          Buffers: shared hit=240807
+          ->  Index Only Scan using ix_orders_customer_created_at on orders o  (cost=0.42..4.53 rows=6 width=0) (actual time=0.001..0.001 rows=5.00 loops=79876)
+                Index Cond: (customer_id = c.id)
+                Heap Fetches: 0
+                Index Searches: 79876
+                Buffers: shared hit=240807
+  SubPlan 3
+    ->  Result  (cost=1.11..1.12 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=79876)
+          Buffers: shared hit=239629
+          InitPlan 2
+            ->  Limit  (cost=0.42..1.11 rows=1 width=8) (actual time=0.001..0.001 rows=0.99 loops=79876)
+                  Buffers: shared hit=239629
+                  ->  Index Only Scan Backward using ix_orders_customer_created_at on orders o_1  (cost=0.42..4.53 rows=6 width=8) (actual time=0.001..0.001 rows=0.99 loops=79876)
+                        Index Cond: (customer_id = c.id)
+                        Heap Fetches: 0
+                        Index Searches: 79876
+                        Buffers: shared hit=239629
+Planning Time: 0.092 ms
+Execution Time: 193.310 ms

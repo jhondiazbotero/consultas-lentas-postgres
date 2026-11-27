@@ -1,0 +1,14 @@
+Sort  (cost=3120.95..3123.61 rows=1066 width=22) (actual time=0.440..0.464 rows=1083.00 loops=1)
+  Sort Key: id
+  Sort Method: quicksort  Memory: 91kB
+  Buffers: shared hit=1025
+  ->  Bitmap Heap Scan on orders  (cost=23.36..3067.34 rows=1066 width=22) (actual time=0.117..0.375 rows=1083.00 loops=1)
+        Recheck Cond: ((created_at >= ('2025-03-14'::date)::timestamp with time zone) AND (created_at < ('2025-03-15'::date)::timestamp with time zone))
+        Heap Blocks: exact=1019
+        Buffers: shared hit=1025
+        ->  Bitmap Index Scan on ix_orders_created_at  (cost=0.00..23.09 rows=1066 width=0) (actual time=0.052..0.052 rows=1083.00 loops=1)
+              Index Cond: ((created_at >= ('2025-03-14'::date)::timestamp with time zone) AND (created_at < ('2025-03-15'::date)::timestamp with time zone))
+              Index Searches: 1
+              Buffers: shared hit=6
+Planning Time: 0.027 ms
+Execution Time: 0.492 ms

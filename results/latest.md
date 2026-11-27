@@ -1,0 +1,19 @@
+# Informe de consultas lentas
+
+- Fecha (UTC): 2026-11-27 02:23:26
+- PostgreSQL: 18.7 (Debian 18.7-1.pgdg12+5)
+- Escala: 200000 clientes, 20000 productos, 1000000 pedidos, 2998563 líneas de pedido
+- Máquina: Ubuntu 26.04.1 LTS, 14 procesadores, CPU: Intel(R) Core(TM) Ultra 5 245KF, memoria: 15.5 GB
+- Ajustes de sesión: `TimeZone = 'UTC'`, `jit = off`, `max_parallel_workers_per_gather = 0`
+- Calentamiento: 2 ejecuciones; corridas medidas: 10 (se reporta la mediana)
+
+| Caso | Lenta (mediana) | Rápida (mediana) | Veces más rápida | Bloques lenta → rápida | Arreglo (tiempo · tamaño) | Mismo resultado |
+|---|---|---|---|---|---|---|
+| 01 · Llave foránea sin índice | 23.45 ms | 0.015 ms | 1617.3× | 9093 → 7 | 339.26 ms · 38.7 MB | Sí |
+| 02 · Función sobre la columna | 34.19 ms | 0.012 ms | 2849.3× | 2579 → 4 | 255.20 ms · 10.1 MB | Sí |
+| 03 · Fecha convertida en la condición | 61.93 ms | 0.522 ms | 118.6× | 9093 → 1025 | — | Sí |
+| 04 · Comodín al inicio del texto | 60.51 ms | 2.39 ms | 25.3× | 2579 → 493 | 389.18 ms · 8.4 MB | Sí |
+| 05 · Paginación profunda con OFFSET | 393.34 ms | 0.030 ms | 13111.3× | 903411 → 53 | — | Sí |
+| 06 · Subconsultas que se repiten por cada fila | 157.48 ms | 89.53 ms | 1.8× | 483707 → 7106 | — | Sí |
+| 07 · Índice que trae todo lo que pide la consulta | 0.081 ms | 0.015 ms | 5.2× | 142 → 5 | 1462.49 ms · 141.8 MB | Sí |
+| 08 · Índice parcial para la cola de pendientes | 28.41 ms | 0.037 ms | 768.0× | 9093 → 102 | 43.08 ms · 632.0 kB | Sí |

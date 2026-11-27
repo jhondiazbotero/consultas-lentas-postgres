@@ -1,0 +1,773 @@
+{
+  "generatedAtUtc": "2026-11-27T02:23:26.3169105+00:00",
+  "postgresVersion": "18.7 (Debian 18.7-1.pgdg12\u002B5)",
+  "scale": {
+    "customers": 200000,
+    "products": 20000,
+    "orders": 1000000,
+    "orderItems": 2998563
+  },
+  "machine": {
+    "osDescription": "Ubuntu 26.04.1 LTS",
+    "processorCount": 14,
+    "cpuModel": "Intel(R) Core(TM) Ultra 5 245KF",
+    "totalMemoryBytes": 16624455680
+  },
+  "settings": [
+    "TimeZone = \u0027UTC\u0027",
+    "jit = off",
+    "max_parallel_workers_per_gather = 0"
+  ],
+  "warmup": 2,
+  "runs": 10,
+  "cases": [
+    {
+      "id": "01-missing-fk-index",
+      "title": "Llave for\u00E1nea sin \u00EDndice",
+      "slow": {
+        "medianMs": 23.451,
+        "minMs": 22.643,
+        "maxMs": 25.497,
+        "executionMs": [
+          22.643,
+          23.324,
+          23.362,
+          24.358,
+          23.487,
+          23.357,
+          25.255,
+          24.124,
+          25.497,
+          23.415
+        ],
+        "planningMedianMs": 0.055,
+        "sharedHitBlocks": 9093,
+        "sharedReadBlocks": 0,
+        "rowCount": 4,
+        "nodes": [
+          {
+            "nodeType": "Limit",
+            "indexName": null,
+            "relationName": null
+          },
+          {
+            "nodeType": "Sort",
+            "indexName": null,
+            "relationName": null
+          },
+          {
+            "nodeType": "Seq Scan",
+            "indexName": null,
+            "relationName": "orders"
+          }
+        ],
+        "planText": "Limit  (cost=21593.08..21593.09 rows=6 width=31) (actual time=23.925..23.927 rows=4.00 loops=1)\n  Buffers: shared hit=9093\n  -\u003E  Sort  (cost=21593.08..21593.09 rows=6 width=31) (actual time=23.923..23.925 rows=4.00 loops=1)\n        Sort Key: created_at DESC, id DESC\n        Sort Method: quicksort  Memory: 25kB\n        Buffers: shared hit=9093\n        -\u003E  Seq Scan on orders  (cost=0.00..21593.00 rows=6 width=31) (actual time=0.419..23.911 rows=4.00 loops=1)\n              Filter: (customer_id = \u0027100001\u0027::bigint)\n              Rows Removed by Filter: 999996\n              Buffers: shared hit=9093\nPlanning Time: 0.055 ms\nExecution Time: 23.941 ms"
+      },
+      "fast": {
+        "medianMs": 0.0145,
+        "minMs": 0.01,
+        "maxMs": 0.092,
+        "executionMs": [
+          0.012,
+          0.092,
+          0.018,
+          0.019,
+          0.02,
+          0.017,
+          0.012,
+          0.01,
+          0.011,
+          0.01
+        ],
+        "planningMedianMs": 0.0165,
+        "sharedHitBlocks": 7,
+        "sharedReadBlocks": 0,
+        "rowCount": 4,
+        "nodes": [
+          {
+            "nodeType": "Limit",
+            "indexName": null,
+            "relationName": null
+          },
+          {
+            "nodeType": "Sort",
+            "indexName": null,
+            "relationName": null
+          },
+          {
+            "nodeType": "Bitmap Heap Scan",
+            "indexName": null,
+            "relationName": "orders"
+          },
+          {
+            "nodeType": "Bitmap Index Scan",
+            "indexName": "ix_orders_customer_created",
+            "relationName": null
+          }
+        ],
+        "planText": "Limit  (cost=28.16..28.18 rows=6 width=31) (actual time=0.006..0.007 rows=4.00 loops=1)\n  Buffers: shared hit=7\n  -\u003E  Sort  (cost=28.16..28.18 rows=6 width=31) (actual time=0.006..0.006 rows=4.00 loops=1)\n        Sort Key: created_at DESC, id DESC\n        Sort Method: quicksort  Memory: 25kB\n        Buffers: shared hit=7\n        -\u003E  Bitmap Heap Scan on orders  (cost=4.47..28.08 rows=6 width=31) (actual time=0.004..0.005 rows=4.00 loops=1)\n              Recheck Cond: (customer_id = \u0027100001\u0027::bigint)\n              Heap Blocks: exact=4\n              Buffers: shared hit=7\n              -\u003E  Bitmap Index Scan on ix_orders_customer_created  (cost=0.00..4.47 rows=6 width=0) (actual time=0.002..0.002 rows=4.00 loops=1)\n                    Index Cond: (customer_id = \u0027100001\u0027::bigint)\n                    Index Searches: 1\n                    Buffers: shared hit=3\nPlanning Time: 0.013 ms\nExecution Time: 0.010 ms"
+      },
+      "fix": {
+        "durationMs": 339.2559,
+        "indexes": [
+          {
+            "name": "ix_orders_customer_created",
+            "bytes": 40566784
+          }
+        ]
+      },
+      "comparison": {
+        "equivalent": true,
+        "firstDifference": null
+      },
+      "slowMissing": [],
+      "fastMissing": [],
+      "speedup": 1617.310344827586,
+      "passed": true
+    },
+    {
+      "id": "02-function-on-column",
+      "title": "Funci\u00F3n sobre la columna",
+      "slow": {
+        "medianMs": 34.192,
+        "minMs": 32.738,
+        "maxMs": 36.538,
+        "executionMs": [
+          34.482,
+          33.193,
+          33.902,
+          34.428,
+          33.956,
+          35.158,
+          36.538,
+          32.738,
+          34.468,
+          33.766
+        ],
+        "planningMedianMs": 0.062,
+        "sharedHitBlocks": 2579,
+        "sharedReadBlocks": 0,
+        "rowCount": 1,
+        "nodes": [
+          {
+            "nodeType": "Sort",
+            "indexName": null,
+            "relationName": null
+          },
+          {
+            "nodeType": "Seq Scan",
+            "indexName": null,
+            "relationName": "customers"
+          }
+        ],
+        "planText": "Sort  (cost=5628.83..5631.33 rows=1000 width=61) (actual time=33.561..33.563 rows=1.00 loops=1)\n  Sort Key: id\n  Sort Method: quicksort  Memory: 25kB\n  Buffers: shared hit=2579\n  -\u003E  Seq Scan on customers  (cost=0.00..5579.00 rows=1000 width=61) (actual time=16.407..33.554 rows=1.00 loops=1)\n        Filter: (lower(email) = \u0027mateo.rodriguez100001@example.com\u0027::text)\n        Rows Removed by Filter: 199999\n        Buffers: shared hit=2579\nPlanning Time: 0.064 ms\nExecution Time: 33.576 ms"
+      },
+      "fast": {
+        "medianMs": 0.012,
+        "minMs": 0.007,
+        "maxMs": 0.015,
+        "executionMs": [
+          0.012,
+          0.012,
+          0.015,
+          0.015,
+          0.012,
+          0.011,
+          0.009,
+          0.008,
+          0.007,
+          0.014
+        ],
+        "planningMedianMs": 0.0235,
+        "sharedHitBlocks": 4,
+        "sharedReadBlocks": 0,
+        "rowCount": 1,
+        "nodes": [
+          {
+            "nodeType": "Sort",
+            "indexName": null,
+            "relationName": null
+          },
+          {
+            "nodeType": "Index Scan",
+            "indexName": "ix_customers_email_lower",
+            "relationName": "customers"
+          }
+        ],
+        "planText": "Sort  (cost=8.45..8.45 rows=1 width=61) (actual time=0.006..0.006 rows=1.00 loops=1)\n  Sort Key: id\n  Sort Method: quicksort  Memory: 25kB\n  Buffers: shared hit=4\n  -\u003E  Index Scan using ix_customers_email_lower on customers  (cost=0.42..8.44 rows=1 width=61) (actual time=0.005..0.005 rows=1.00 loops=1)\n        Index Cond: (lower(email) = \u0027mateo.rodriguez100001@example.com\u0027::text)\n        Index Searches: 1\n        Buffers: shared hit=4\nPlanning Time: 0.017 ms\nExecution Time: 0.009 ms"
+      },
+      "fix": {
+        "durationMs": 255.1983,
+        "indexes": [
+          {
+            "name": "ix_customers_email_lower",
+            "bytes": 10600448
+          }
+        ]
+      },
+      "comparison": {
+        "equivalent": true,
+        "firstDifference": null
+      },
+      "slowMissing": [],
+      "fastMissing": [],
+      "speedup": 2849.3333333333335,
+      "passed": true
+    },
+    {
+      "id": "03-cast-on-date",
+      "title": "Fecha convertida en la condici\u00F3n",
+      "slow": {
+        "medianMs": 61.932,
+        "minMs": 60.839,
+        "maxMs": 64.682,
+        "executionMs": [
+          63.278,
+          62.744,
+          61.927,
+          60.974,
+          61.937,
+          61.794,
+          61.326,
+          60.839,
+          64.682,
+          62.534
+        ],
+        "planningMedianMs": 0.0545,
+        "sharedHitBlocks": 9093,
+        "sharedReadBlocks": 0,
+        "rowCount": 1083,
+        "nodes": [
+          {
+            "nodeType": "Sort",
+            "indexName": null,
+            "relationName": null
+          },
+          {
+            "nodeType": "Seq Scan",
+            "indexName": null,
+            "relationName": "orders"
+          }
+        ],
+        "planText": "Sort  (cost=24400.19..24412.69 rows=5000 width=22) (actual time=60.878..60.904 rows=1083.00 loops=1)\n  Sort Key: id\n  Sort Method: quicksort  Memory: 91kB\n  Buffers: shared hit=9093\n  -\u003E  Seq Scan on orders  (cost=0.00..24093.00 rows=5000 width=22) (actual time=0.064..60.752 rows=1083.00 loops=1)\n        Filter: ((created_at)::date = \u00272025-03-14\u0027::date)\n        Rows Removed by Filter: 998917\n        Buffers: shared hit=9093\nPlanning Time: 0.055 ms\nExecution Time: 60.941 ms"
+      },
+      "fast": {
+        "medianMs": 0.522,
+        "minMs": 0.447,
+        "maxMs": 0.801,
+        "executionMs": [
+          0.558,
+          0.5,
+          0.753,
+          0.606,
+          0.49,
+          0.486,
+          0.447,
+          0.801,
+          0.544,
+          0.5
+        ],
+        "planningMedianMs": 0.034,
+        "sharedHitBlocks": 1025,
+        "sharedReadBlocks": 0,
+        "rowCount": 1083,
+        "nodes": [
+          {
+            "nodeType": "Sort",
+            "indexName": null,
+            "relationName": null
+          },
+          {
+            "nodeType": "Bitmap Heap Scan",
+            "indexName": null,
+            "relationName": "orders"
+          },
+          {
+            "nodeType": "Bitmap Index Scan",
+            "indexName": "ix_orders_created_at",
+            "relationName": null
+          }
+        ],
+        "planText": "Sort  (cost=3120.95..3123.61 rows=1066 width=22) (actual time=0.440..0.464 rows=1083.00 loops=1)\n  Sort Key: id\n  Sort Method: quicksort  Memory: 91kB\n  Buffers: shared hit=1025\n  -\u003E  Bitmap Heap Scan on orders  (cost=23.36..3067.34 rows=1066 width=22) (actual time=0.117..0.375 rows=1083.00 loops=1)\n        Recheck Cond: ((created_at \u003E= (\u00272025-03-14\u0027::date)::timestamp with time zone) AND (created_at \u003C (\u00272025-03-15\u0027::date)::timestamp with time zone))\n        Heap Blocks: exact=1019\n        Buffers: shared hit=1025\n        -\u003E  Bitmap Index Scan on ix_orders_created_at  (cost=0.00..23.09 rows=1066 width=0) (actual time=0.052..0.052 rows=1083.00 loops=1)\n              Index Cond: ((created_at \u003E= (\u00272025-03-14\u0027::date)::timestamp with time zone) AND (created_at \u003C (\u00272025-03-15\u0027::date)::timestamp with time zone))\n              Index Searches: 1\n              Buffers: shared hit=6\nPlanning Time: 0.027 ms\nExecution Time: 0.492 ms"
+      },
+      "fix": null,
+      "comparison": {
+        "equivalent": true,
+        "firstDifference": null
+      },
+      "slowMissing": [],
+      "fastMissing": [],
+      "speedup": 118.64367816091954,
+      "passed": true
+    },
+    {
+      "id": "04-leading-wildcard",
+      "title": "Comod\u00EDn al inicio del texto",
+      "slow": {
+        "medianMs": 60.5115,
+        "minMs": 59.167,
+        "maxMs": 73.771,
+        "executionMs": [
+          61.089,
+          73.771,
+          59.269,
+          62.618,
+          59.167,
+          62.258,
+          59.377,
+          60.204,
+          60.819,
+          59.768
+        ],
+        "planningMedianMs": 0.0945,
+        "sharedHitBlocks": 2579,
+        "sharedReadBlocks": 0,
+        "rowCount": 224,
+        "nodes": [
+          {
+            "nodeType": "Sort",
+            "indexName": null,
+            "relationName": null
+          },
+          {
+            "nodeType": "Seq Scan",
+            "indexName": null,
+            "relationName": "customers"
+          }
+        ],
+        "planText": "Sort  (cost=5079.43..5079.48 rows=20 width=30) (actual time=60.433..60.439 rows=224.00 loops=1)\n  Sort Key: id\n  Sort Method: quicksort  Memory: 35kB\n  Buffers: shared hit=2579\n  -\u003E  Seq Scan on customers  (cost=0.00..5079.00 rows=20 width=30) (actual time=0.048..60.378 rows=224.00 loops=1)\n        Filter: (full_name ~~* \u0027%sebasti\u00E1n vega%\u0027::text)\n        Rows Removed by Filter: 199776\n        Buffers: shared hit=2579\nPlanning Time: 0.098 ms\nExecution Time: 60.459 ms"
+      },
+      "fast": {
+        "medianMs": 2.3945,
+        "minMs": 2.18,
+        "maxMs": 2.82,
+        "executionMs": [
+          2.35,
+          2.227,
+          2.557,
+          2.347,
+          2.82,
+          2.447,
+          2.18,
+          2.767,
+          2.439,
+          2.198
+        ],
+        "planningMedianMs": 0.129,
+        "sharedHitBlocks": 493,
+        "sharedReadBlocks": 0,
+        "rowCount": 224,
+        "nodes": [
+          {
+            "nodeType": "Sort",
+            "indexName": null,
+            "relationName": null
+          },
+          {
+            "nodeType": "Bitmap Heap Scan",
+            "indexName": null,
+            "relationName": "customers"
+          },
+          {
+            "nodeType": "Bitmap Index Scan",
+            "indexName": "ix_customers_full_name_trgm",
+            "relationName": null
+          }
+        ],
+        "planText": "Sort  (cost=301.82..301.87 rows=20 width=30) (actual time=2.178..2.184 rows=224.00 loops=1)\n  Sort Key: id\n  Sort Method: quicksort  Memory: 35kB\n  Buffers: shared hit=493\n  -\u003E  Bitmap Heap Scan on customers  (cost=226.42..301.39 rows=20 width=30) (actual time=1.576..2.130 rows=224.00 loops=1)\n        Recheck Cond: (full_name ~~* \u0027%sebasti\u00E1n vega%\u0027::text)\n        Rows Removed by Index Recheck: 233\n        Heap Blocks: exact=420\n        Buffers: shared hit=493\n        -\u003E  Bitmap Index Scan on ix_customers_full_name_trgm  (cost=0.00..226.42 rows=20 width=0) (actual time=1.537..1.537 rows=457.00 loops=1)\n              Index Cond: (full_name ~~* \u0027%sebasti\u00E1n vega%\u0027::text)\n              Index Searches: 1\n              Buffers: shared hit=73\nPlanning:\n  Buffers: shared hit=1\nPlanning Time: 0.112 ms\nExecution Time: 2.207 ms"
+      },
+      "fix": {
+        "durationMs": 389.1759,
+        "indexes": [
+          {
+            "name": "ix_customers_full_name_trgm",
+            "bytes": 8781824
+          }
+        ]
+      },
+      "comparison": {
+        "equivalent": true,
+        "firstDifference": null
+      },
+      "slowMissing": [],
+      "fastMissing": [],
+      "speedup": 25.271037794946754,
+      "passed": true
+    },
+    {
+      "id": "05-deep-offset",
+      "title": "Paginaci\u00F3n profunda con OFFSET",
+      "slow": {
+        "medianMs": 393.33799999999997,
+        "minMs": 378.957,
+        "maxMs": 448.581,
+        "executionMs": [
+          448.581,
+          406.537,
+          393.086,
+          393.59,
+          413.769,
+          391.177,
+          382.906,
+          410.947,
+          388.452,
+          378.957
+        ],
+        "planningMedianMs": 0.054,
+        "sharedHitBlocks": 903411,
+        "sharedReadBlocks": 0,
+        "rowCount": 50,
+        "nodes": [
+          {
+            "nodeType": "Limit",
+            "indexName": null,
+            "relationName": null
+          },
+          {
+            "nodeType": "Index Scan",
+            "indexName": "ix_orders_created_id",
+            "relationName": "orders"
+          }
+        ],
+        "planText": "Limit  (cost=60086.90..60090.24 rows=50 width=30) (actual time=464.474..464.502 rows=50.00 loops=1)\n  Buffers: shared hit=903411\n  -\u003E  Index Scan using ix_orders_created_id on orders  (cost=0.42..66763.18 rows=1000000 width=30) (actual time=0.011..445.567 rows=900050.00 loops=1)\n        Index Searches: 1\n        Buffers: shared hit=903411\nPlanning Time: 0.053 ms\nExecution Time: 464.518 ms"
+      },
+      "fast": {
+        "medianMs": 0.03,
+        "minMs": 0.018,
+        "maxMs": 0.037,
+        "executionMs": [
+          0.028,
+          0.024,
+          0.03,
+          0.018,
+          0.037,
+          0.024,
+          0.03,
+          0.03,
+          0.031,
+          0.032
+        ],
+        "planningMedianMs": 0.025500000000000002,
+        "sharedHitBlocks": 53,
+        "sharedReadBlocks": 0,
+        "rowCount": 50,
+        "nodes": [
+          {
+            "nodeType": "Limit",
+            "indexName": null,
+            "relationName": null
+          },
+          {
+            "nodeType": "Index Scan",
+            "indexName": "ix_orders_created_id",
+            "relationName": "orders"
+          }
+        ],
+        "planText": "Limit  (cost=0.42..20.68 rows=50 width=30) (actual time=0.008..0.026 rows=50.00 loops=1)\n  Buffers: shared hit=53\n  -\u003E  Index Scan using ix_orders_created_id on orders  (cost=0.42..39588.94 rows=97722 width=30) (actual time=0.007..0.024 rows=50.00 loops=1)\n        Index Cond: (ROW(created_at, id) \u003E ROW(\u00272026-04-01 06:03:32\u002B00\u0027::timestamp with time zone, \u0027427098\u0027::bigint))\n        Index Searches: 1\n        Buffers: shared hit=53\nPlanning Time: 0.027 ms\nExecution Time: 0.033 ms"
+      },
+      "fix": null,
+      "comparison": {
+        "equivalent": true,
+        "firstDifference": null
+      },
+      "slowMissing": [],
+      "fastMissing": [],
+      "speedup": 13111.266666666666,
+      "passed": true
+    },
+    {
+      "id": "06-correlated-subqueries",
+      "title": "Subconsultas que se repiten por cada fila",
+      "slow": {
+        "medianMs": 157.4835,
+        "minMs": 153.107,
+        "maxMs": 165.747,
+        "executionMs": [
+          157.389,
+          157.578,
+          160.041,
+          160.514,
+          165.747,
+          155.669,
+          161.057,
+          154.547,
+          153.107,
+          154.326
+        ],
+        "planningMedianMs": 0.0935,
+        "sharedHitBlocks": 483707,
+        "sharedReadBlocks": 0,
+        "rowCount": 79876,
+        "nodes": [
+          {
+            "nodeType": "Index Scan",
+            "indexName": "customers_pkey",
+            "relationName": "customers"
+          },
+          {
+            "nodeType": "Aggregate",
+            "indexName": null,
+            "relationName": null
+          },
+          {
+            "nodeType": "Index Only Scan",
+            "indexName": "ix_orders_customer_created_at",
+            "relationName": "orders"
+          },
+          {
+            "nodeType": "Result",
+            "indexName": null,
+            "relationName": null
+          },
+          {
+            "nodeType": "Limit",
+            "indexName": null,
+            "relationName": null
+          },
+          {
+            "nodeType": "Index Only Scan",
+            "indexName": "ix_orders_customer_created_at",
+            "relationName": "orders"
+          }
+        ],
+        "planText": "Index Scan using customers_pkey on customers c  (cost=0.42..463053.86 rows=80147 width=46) (actual time=0.020..191.349 rows=79876.00 loops=1)\n  Filter: (country_code = \u0027CO\u0027::text)\n  Rows Removed by Filter: 120124\n  Index Searches: 1\n  Buffers: shared hit=483707\n  SubPlan 1\n    -\u003E  Aggregate  (cost=4.54..4.55 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=79876)\n          Buffers: shared hit=240807\n          -\u003E  Index Only Scan using ix_orders_customer_created_at on orders o  (cost=0.42..4.53 rows=6 width=0) (actual time=0.001..0.001 rows=5.00 loops=79876)\n                Index Cond: (customer_id = c.id)\n                Heap Fetches: 0\n                Index Searches: 79876\n                Buffers: shared hit=240807\n  SubPlan 3\n    -\u003E  Result  (cost=1.11..1.12 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=79876)\n          Buffers: shared hit=239629\n          InitPlan 2\n            -\u003E  Limit  (cost=0.42..1.11 rows=1 width=8) (actual time=0.001..0.001 rows=0.99 loops=79876)\n                  Buffers: shared hit=239629\n                  -\u003E  Index Only Scan Backward using ix_orders_customer_created_at on orders o_1  (cost=0.42..4.53 rows=6 width=8) (actual time=0.001..0.001 rows=0.99 loops=79876)\n                        Index Cond: (customer_id = c.id)\n                        Heap Fetches: 0\n                        Index Searches: 79876\n                        Buffers: shared hit=239629\nPlanning Time: 0.092 ms\nExecution Time: 193.310 ms"
+      },
+      "fast": {
+        "medianMs": 89.5285,
+        "minMs": 86.69,
+        "maxMs": 90.438,
+        "executionMs": [
+          88.063,
+          88.8,
+          90.433,
+          87.225,
+          90.031,
+          89.493,
+          90.263,
+          90.438,
+          86.69,
+          89.564
+        ],
+        "planningMedianMs": 0.1445,
+        "sharedHitBlocks": 7106,
+        "sharedReadBlocks": 0,
+        "rowCount": 79876,
+        "nodes": [
+          {
+            "nodeType": "Aggregate",
+            "indexName": null,
+            "relationName": null
+          },
+          {
+            "nodeType": "Merge Join",
+            "indexName": null,
+            "relationName": null
+          },
+          {
+            "nodeType": "Index Scan",
+            "indexName": "customers_pkey",
+            "relationName": "customers"
+          },
+          {
+            "nodeType": "Index Only Scan",
+            "indexName": "ix_orders_customer_created_at",
+            "relationName": "orders"
+          }
+        ],
+        "planText": "GroupAggregate  (cost=2.39..49209.35 rows=80147 width=46) (actual time=0.016..136.904 rows=79876.00 loops=1)\n  Group Key: c.id\n  Buffers: shared hit=7106\n  -\u003E  Merge Left Join  (cost=2.39..45402.37 rows=400735 width=46) (actual time=0.012..111.096 rows=399582.00 loops=1)\n        Merge Cond: (c.id = o.customer_id)\n        Buffers: shared hit=7106\n        -\u003E  Index Scan using customers_pkey on customers c  (cost=0.42..8286.42 rows=80147 width=30) (actual time=0.006..16.560 rows=79876.00 loops=1)\n              Filter: (country_code = \u0027CO\u0027::text)\n              Rows Removed by Filter: 120124\n              Index Searches: 1\n              Buffers: shared hit=3271\n        -\u003E  Index Only Scan using ix_orders_customer_created_at on orders o  (cost=0.42..30408.42 rows=1000000 width=16) (actual time=0.005..48.856 rows=999990.00 loops=1)\n              Heap Fetches: 0\n              Index Searches: 1\n              Buffers: shared hit=3835\nPlanning:\n  Buffers: shared hit=16\nPlanning Time: 0.137 ms\nExecution Time: 138.658 ms"
+      },
+      "fix": null,
+      "comparison": {
+        "equivalent": true,
+        "firstDifference": null
+      },
+      "slowMissing": [],
+      "fastMissing": [],
+      "speedup": 1.7590320400766237,
+      "passed": true
+    },
+    {
+      "id": "07-covering-index",
+      "title": "\u00CDndice que trae todo lo que pide la consulta",
+      "slow": {
+        "medianMs": 0.0805,
+        "minMs": 0.069,
+        "maxMs": 0.16,
+        "executionMs": [
+          0.16,
+          0.088,
+          0.069,
+          0.117,
+          0.104,
+          0.075,
+          0.083,
+          0.078,
+          0.075,
+          0.072
+        ],
+        "planningMedianMs": 0.023,
+        "sharedHitBlocks": 142,
+        "sharedReadBlocks": 0,
+        "rowCount": 139,
+        "nodes": [
+          {
+            "nodeType": "Sort",
+            "indexName": null,
+            "relationName": null
+          },
+          {
+            "nodeType": "Bitmap Heap Scan",
+            "indexName": null,
+            "relationName": "order_items"
+          },
+          {
+            "nodeType": "Bitmap Index Scan",
+            "indexName": "ix_order_items_product",
+            "relationName": null
+          }
+        ],
+        "planText": "Sort  (cost=581.74..582.12 rows=151 width=18) (actual time=0.078..0.081 rows=139.00 loops=1)\n  Sort Key: order_id\n  Sort Method: quicksort  Memory: 30kB\n  Buffers: shared hit=142\n  -\u003E  Bitmap Heap Scan on order_items  (cost=5.60..576.27 rows=151 width=18) (actual time=0.018..0.070 rows=139.00 loops=1)\n        Recheck Cond: (product_id = \u002710001\u0027::bigint)\n        Heap Blocks: exact=139\n        Buffers: shared hit=142\n        -\u003E  Bitmap Index Scan on ix_order_items_product  (cost=0.00..5.56 rows=151 width=0) (actual time=0.007..0.007 rows=139.00 loops=1)\n              Index Cond: (product_id = \u002710001\u0027::bigint)\n              Index Searches: 1\n              Buffers: shared hit=3\nPlanning Time: 0.024 ms\nExecution Time: 0.091 ms"
+      },
+      "fast": {
+        "medianMs": 0.0155,
+        "minMs": 0.012,
+        "maxMs": 0.033,
+        "executionMs": [
+          0.016,
+          0.013,
+          0.012,
+          0.018,
+          0.015,
+          0.016,
+          0.033,
+          0.015,
+          0.012,
+          0.018
+        ],
+        "planningMedianMs": 0.019,
+        "sharedHitBlocks": 5,
+        "sharedReadBlocks": 0,
+        "rowCount": 139,
+        "nodes": [
+          {
+            "nodeType": "Index Only Scan",
+            "indexName": "ix_order_items_product_covering",
+            "relationName": "order_items"
+          }
+        ],
+        "planText": "Index Only Scan using ix_order_items_product_covering on order_items  (cost=0.43..7.04 rows=149 width=18) (actual time=0.006..0.015 rows=139.00 loops=1)\n  Index Cond: (product_id = \u002710001\u0027::bigint)\n  Heap Fetches: 0\n  Index Searches: 1\n  Buffers: shared hit=5\nPlanning Time: 0.034 ms\nExecution Time: 0.022 ms"
+      },
+      "fix": {
+        "durationMs": 1462.4934,
+        "indexes": [
+          {
+            "name": "ix_order_items_product_covering",
+            "bytes": 148725760
+          }
+        ]
+      },
+      "comparison": {
+        "equivalent": true,
+        "firstDifference": null
+      },
+      "slowMissing": [],
+      "fastMissing": [],
+      "speedup": 5.193548387096774,
+      "passed": true
+    },
+    {
+      "id": "08-partial-index",
+      "title": "\u00CDndice parcial para la cola de pendientes",
+      "slow": {
+        "medianMs": 28.415,
+        "minMs": 28.09,
+        "maxMs": 29.72,
+        "executionMs": [
+          29.49,
+          29.064,
+          29.72,
+          29.177,
+          28.316,
+          28.106,
+          28.424,
+          28.406,
+          28.403,
+          28.09
+        ],
+        "planningMedianMs": 0.057999999999999996,
+        "sharedHitBlocks": 9093,
+        "sharedReadBlocks": 0,
+        "rowCount": 100,
+        "nodes": [
+          {
+            "nodeType": "Limit",
+            "indexName": null,
+            "relationName": null
+          },
+          {
+            "nodeType": "Sort",
+            "indexName": null,
+            "relationName": null
+          },
+          {
+            "nodeType": "Seq Scan",
+            "indexName": null,
+            "relationName": "orders"
+          }
+        ],
+        "planText": "Limit  (cost=22389.22..22389.47 rows=100 width=24) (actual time=28.586..28.595 rows=100.00 loops=1)\n  Buffers: shared hit=9093\n  -\u003E  Sort  (cost=22389.22..22441.30 rows=20833 width=24) (actual time=28.585..28.589 rows=100.00 loops=1)\n        Sort Key: created_at, id\n        Sort Method: top-N heapsort  Memory: 36kB\n        Buffers: shared hit=9093\n        -\u003E  Seq Scan on orders  (cost=0.00..21593.00 rows=20833 width=24) (actual time=0.006..27.398 rows=20070.00 loops=1)\n              Filter: (status = \u0027pending\u0027::text)\n              Rows Removed by Filter: 979930\n              Buffers: shared hit=9093\nPlanning Time: 0.059 ms\nExecution Time: 28.609 ms"
+      },
+      "fast": {
+        "medianMs": 0.037000000000000005,
+        "minMs": 0.024,
+        "maxMs": 0.045,
+        "executionMs": [
+          0.045,
+          0.04,
+          0.044,
+          0.024,
+          0.035,
+          0.039,
+          0.034,
+          0.03,
+          0.042,
+          0.031
+        ],
+        "planningMedianMs": 0.023,
+        "sharedHitBlocks": 102,
+        "sharedReadBlocks": 0,
+        "rowCount": 100,
+        "nodes": [
+          {
+            "nodeType": "Limit",
+            "indexName": null,
+            "relationName": null
+          },
+          {
+            "nodeType": "Index Scan",
+            "indexName": "ix_orders_pending_created",
+            "relationName": "orders"
+          }
+        ],
+        "planText": "Limit  (cost=0.29..175.11 rows=100 width=24) (actual time=0.005..0.038 rows=100.00 loops=1)\n  Buffers: shared hit=102\n  -\u003E  Index Scan using ix_orders_pending_created on orders  (cost=0.29..37004.64 rows=21167 width=24) (actual time=0.005..0.034 rows=100.00 loops=1)\n        Index Searches: 1\n        Buffers: shared hit=102\nPlanning Time: 0.025 ms\nExecution Time: 0.044 ms"
+      },
+      "fix": {
+        "durationMs": 43.0815,
+        "indexes": [
+          {
+            "name": "ix_orders_pending_created",
+            "bytes": 647168
+          }
+        ]
+      },
+      "comparison": {
+        "equivalent": true,
+        "firstDifference": null
+      },
+      "slowMissing": [],
+      "fastMissing": [],
+      "speedup": 767.9729729729728,
+      "passed": true
+    }
+  ]
+}

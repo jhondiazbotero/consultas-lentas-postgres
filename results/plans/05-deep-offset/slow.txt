@@ -1,0 +1,7 @@
+Limit  (cost=60086.90..60090.24 rows=50 width=30) (actual time=464.474..464.502 rows=50.00 loops=1)
+  Buffers: shared hit=903411
+  ->  Index Scan using ix_orders_created_id on orders  (cost=0.42..66763.18 rows=1000000 width=30) (actual time=0.011..445.567 rows=900050.00 loops=1)
+        Index Searches: 1
+        Buffers: shared hit=903411
+Planning Time: 0.053 ms
+Execution Time: 464.518 ms
