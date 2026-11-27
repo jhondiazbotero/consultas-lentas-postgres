@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="210" viewBox="0 0 900 210" role="img" aria-labelledby="chart-title chart-desc" font-family="system-ui, sans-serif">
+  <title id="chart-title">Mediana de tiempo por consulta (escala logarítmica)</title>
+  <desc id="chart-desc">Barras horizontales con la mediana de tiempo, en milisegundos y en escala logarítmica, de la consulta lenta (gris) y de la rápida (verde) en 2 casos. Medido el 2026-11-26 con PostgreSQL 18.7 (Debian 18.7-1.pgdg12+1).</desc>
+  <rect width="900" height="210" fill="#ffffff"/>
+  <text x="24" y="30" font-size="18" font-weight="600" fill="#202124">Mediana de tiempo por consulta (escala logarítmica)</text>
+  <rect x="24" y="44" width="12" height="12" rx="2" fill="#9aa0a6"/>
+  <text x="42" y="54" font-size="12" fill="#3c4043">Lenta</text>
+  <rect x="100" y="44" width="12" height="12" rx="2" fill="#1e8e3e"/>
+  <text x="118" y="54" font-size="12" fill="#3c4043">Rápida</text>
+  <line x1="340" y1="78" x2="340" y2="176" stroke="#dadce0" stroke-width="1"/>
+  <text x="340" y="194" font-size="11" text-anchor="middle" fill="#5f6368">0.01 ms</text>
+  <line x1="430" y1="78" x2="430" y2="176" stroke="#dadce0" stroke-width="1"/>
+  <text x="430" y="194" font-size="11" text-anchor="middle" fill="#5f6368">0.1 ms</text>
+  <line x1="520" y1="78" x2="520" y2="176" stroke="#dadce0" stroke-width="1"/>
+  <text x="520" y="194" font-size="11" text-anchor="middle" fill="#5f6368">1 ms</text>
+  <line x1="610" y1="78" x2="610" y2="176" stroke="#dadce0" stroke-width="1"/>
+  <text x="610" y="194" font-size="11" text-anchor="middle" fill="#5f6368">10 ms</text>
+  <line x1="700" y1="78" x2="700" y2="176" stroke="#dadce0" stroke-width="1"/>
+  <text x="700" y="194" font-size="11" text-anchor="middle" fill="#5f6368">100 ms</text>
+  <line x1="790" y1="78" x2="790" y2="176" stroke="#dadce0" stroke-width="1"/>
+  <text x="790" y="194" font-size="11" text-anchor="middle" fill="#5f6368">1000 ms</text>
+  <text x="328" y="110.5" font-size="12" text-anchor="end" fill="#202124">01 · Llave foránea sin índice</text>
+  <rect x="340" y="90" width="278.7" height="15" fill="#9aa0a6"/>
+  <text x="624.7" y="102" font-size="11" fill="#3c4043">12.50 ms</text>
+  <rect x="340" y="108" width="62.9" height="15" fill="#1e8e3e"/>
+  <text x="408.9" y="120" font-size="11" fill="#3c4043">0.050 ms</text>
+  <text x="328" y="156.5" font-size="12" text-anchor="end" fill="#202124">05 · Paginación profunda con OFFSET</text>
+  <rect x="340" y="136" width="413.5" height="15" fill="#9aa0a6"/>
+  <text x="759.5" y="148" font-size="11" fill="#3c4043">393.34 ms</text>
+  <rect x="340" y="154" width="42.9" height="15" fill="#1e8e3e"/>
+  <text x="388.9" y="166" font-size="11" fill="#3c4043">0.030 ms</text>
+</svg>
