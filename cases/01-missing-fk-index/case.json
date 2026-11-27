@@ -1,0 +1,10 @@
+{
+  "title": "Llave foránea sin índice",
+  "ordered": true,
+  "slowPlanMustContain": [
+    { "nodeType": "Seq Scan", "relation": "orders" }
+  ],
+  "fastPlanMustContain": [
+    { "nodeType": "Index Scan", "indexName": "ix_orders_customer_created" }
+  ]
+}

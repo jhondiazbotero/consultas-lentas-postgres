@@ -24,6 +24,8 @@ public sealed class TestDatabase : IAsyncDisposable
         _name = name;
     }
 
+    public NpgsqlDataSource DataSource => _dataSource;
+
     /// <summary>How long the last call to <see cref="SeedAsync"/> took, VACUUM ANALYZE included.</summary>
     public TimeSpan LastSeedDuration { get; private set; }
 
@@ -64,6 +66,10 @@ public sealed class TestDatabase : IAsyncDisposable
         await ExecuteAsync("VACUUM ANALYZE");
         LastSeedDuration = clock.Elapsed;
     }
+
+    /// <summary>Names of every index in the <c>shop</c> schema, sorted and comma-separated.</summary>
+    public async Task<string> IndexNamesAsync()
+        => await ScalarAsync<string>("SELECT coalesce(string_agg(indexname, ',' ORDER BY indexname), '') FROM pg_indexes WHERE schemaname = 'shop'");
 
     public async Task ExecuteAsync(string sql)
     {
