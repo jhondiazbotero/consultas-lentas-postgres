@@ -1,10 +1,17 @@
-const string usage = """
-    QueryLab: slow-query laboratory for PostgreSQL
+using QueryLab.Runner;
 
-    Usage:
-      querylab seed   Load the generated data set (not implemented yet)
-      querylab run    Run the cases and write the report (not implemented yet)
-    """;
+using var cancellation = new CancellationTokenSource();
+Console.CancelKeyPress += (_, eventArgs) =>
+{
+    eventArgs.Cancel = true;
+    cancellation.Cancel();
+};
 
-Console.WriteLine(usage);
-return 0;
+var environment = new CliEnvironment(
+    Environment.GetEnvironmentVariable,
+    Console.Out,
+    Console.Error,
+    TimeProvider.System,
+    Directory.GetCurrentDirectory());
+
+return await Cli.RunAsync(args, environment, cancellation.Token);
